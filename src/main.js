@@ -2,6 +2,7 @@ import './styles/app.css';
 import { CATEGORIAS, EM_BREVE, PROVAS, provaDoSimulado, simulados, totalQuestoes } from './data/catalogo.js';
 import { corrigir, formatarTempo, montarTentativa } from './motor.js';
 import { acaoPrincipal, resumoSimulados } from './progresso.js';
+import { parseRota, precisaRedesenhar } from './rota.js';
 
 // Progress lives in the student's browser only: no account, no server.
 const CHAVE = 'gabarito:v1';
@@ -27,6 +28,8 @@ const guardado = () => { try { return localStorage.getItem(TEMA_CHAVE); } catch 
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', (e) => { if (guardado() !== 'light' && guardado() !== 'dark') aplicarTema(e.matches ? 'dark' : 'light', false); });
 // one delegated listener serves every screen's toggle, pause button and skip link
 document.addEventListener('click', (e) => {
+  // leaving a place by a link: remember where it was before the browser scrolls to the target
+  if (e.target.closest('a[href^="#"]')) { salvarPosicao(); congelar(); }
   const tg = e.target.closest('[data-tema-toggle]');
   if (tg) { aplicarTema(temaAtual() === 'dark' ? 'light' : 'dark', true); return; }
   const ps = e.target.closest('[data-pausar]');
@@ -466,7 +469,7 @@ function ligarAbas() {
 // ---------------- exam ----------------
 function telaSimulado(simuladoId) {
   const prova = provaDoSimulado(simuladoId), sim = prova && simulados(prova).find((s) => s.id === simuladoId);
-  if (!sim) { location.hash = '#/'; return; }
+  if (!sim) { location.replace('#/'); return; }
   let t = ler().emAndamento;
   if (!t || t.simuladoId !== sim.id) {
     const outro = t && provaDoSimulado(t.simuladoId);
@@ -476,7 +479,7 @@ function telaSimulado(simuladoId) {
       ${outro ? `<p class="small">Você tem outro simulado em andamento (${esc(outro.nome)}). Começar este descarta aquele.</p>` : ''}
       <div class="acoes"><a class="btn btn-glass btn-sm" href="#/" data-fechar>Voltar</a><button class="btn btn-acc btn-sm" id="comecar">Começar agora</button></div></div></div>`;
     document.title = `${sim.titulo} · ${prova.nome} | Gabarito`;
-    document.getElementById('comecar').onclick = () => { const d = ler(); d.emAndamento = montarTentativa(sim, (Math.random() * 2 ** 31) | 0); gravar(d); telaSimulado(simuladoId); };
+    document.getElementById('comecar').onclick = () => { const d = ler(); d.emAndamento = montarTentativa(sim, (Math.random() * 2 ** 31) | 0); gravar(d); rota(); };
     document.getElementById('comecar').focus();
     return;
   }
@@ -565,7 +568,10 @@ function telaSimulado(simuladoId) {
     m.querySelector('#sim').onclick = () => { m.remove(); entregar(false); };
     m.querySelector('#sim').focus();
   }
+  let entregue = false;
   function entregar(acabouTempo) {
+    // the interval and the manual button can both fire before the hash change tears this screen down
+    if (entregue) return; entregue = true;
     const d = ler(), resultado = corrigir(prova, t);
     const feito = { id: Date.now().toString(36), simuladoId: sim.id, fim: Date.now(), duracao: Math.min(Date.now(), fimEm) - t.inicio, acabouTempo, semente: t.semente, respostas: t.respostas, resultado };
     d.tentativas.push(feito); d.emAndamento = null; gravar(d);
@@ -579,7 +585,7 @@ function telaSimulado(simuladoId) {
 function telaResultado(id, revisao) {
   const { tentativas } = ler(), feito = tentativas.find((x) => x.id === id);
   const prova = feito && provaDoSimulado(feito.simuladoId), sim = prova && simulados(prova).find((s) => s.id === feito.simuladoId);
-  if (!sim) { location.hash = '#/'; return; }
+  if (!sim) { location.replace('#/'); return; }
   const t = { ...montarTentativa(sim, feito.semente), respostas: feito.respostas };
   const r = corrigir(prova, t);
   if (revisao) return telaRevisao(prova, sim, t, feito, r);
@@ -663,35 +669,57 @@ function telaPainel(aba) {
     m.innerHTML = `<div><h2 id="mt">Apagar o histórico?</h2><p>Todas as notas, correções e o progresso deste aparelho serão apagados. Não dá para desfazer.</p><div class="acoes"><button class="btn btn-glass btn-sm" id="nao" data-fechar>Cancelar</button><button class="btn btn-acc btn-sm" id="sim">Apagar</button></div></div>`;
     document.body.append(m);
     m.querySelector('#nao').onclick = () => { m.remove(); document.getElementById('zerar')?.focus(); };
-    m.querySelector('#sim').onclick = () => { gravar({ tentativas: [], emAndamento: null }); m.remove(); telaPainel('progresso'); };
+    m.querySelector('#sim').onclick = () => { gravar({ tentativas: [], emAndamento: null }); m.remove(); history.replaceState(history.state, '', '#/painel'); rota(); };
     m.querySelector('#nao').focus();
   });
 }
 
 // ---------------- router ----------------
+// Each screen is drawn into #app and attaches things to its own DOM (observers, timers, listeners).
+// Those are registered with aoSair and released by limpar() right before the DOM is replaced, never
+// without a redraw: moving inside the landing page keeps its DOM, so it must keep its observers too.
 let primeiraRota = true;
 // after a screen change keyboard and screen reader users start at the new content, not at the old link
 const focarConteudo = () => { const c = document.getElementById('conteudo'); if (c && !primeiraRota) { c.tabIndex = -1; c.focus({ preventScroll: true }); } primeiraRota = false; };
+
+// scroll position per history entry: back and forward return to where the visitor was
+history.scrollRestoration = 'manual';
+let posicoes = {};
+try { posicoes = JSON.parse(sessionStorage.getItem('gabarito:scroll')) || {}; } catch { /* storage unavailable: positions last for this page load */ }
+let chave = null, congelado = false, pendente = 0;
+const salvarPosicao = () => { pendente = 0; if (chave && !congelado) { posicoes[chave] = Math.round(scrollY); try { sessionStorage.setItem('gabarito:scroll', JSON.stringify(posicoes)); } catch { /* ignore */ } } };
+addEventListener('scroll', () => { if (!pendente) pendente = requestAnimationFrame(salvarPosicao); }, { passive: true });
+const congelar = () => { congelado = true; requestAnimationFrame(() => requestAnimationFrame(() => { congelado = false; })); };
+const irPara = (y) => scrollTo({ top: y, left: 0, behavior: 'instant' });
+
 function rota() {
-  limpar.forEach((f) => f()); limpar = [];
-  document.querySelectorAll('.modal').forEach((m) => m.remove());
-  const h = location.hash;
-  let m;
-  document.title = TITULO;
-  if ((m = h.match(/^#\/simulado\/([\w-]+)$/))) telaSimulado(m[1]);
-  else if ((m = h.match(/^#\/resultado\/(\w+)$/))) telaResultado(m[1], false);
-  else if ((m = h.match(/^#\/revisao\/(\w+)$/))) telaResultado(m[1], true);
-  else if ((m = h.match(/^#\/painel(?:\/(progresso|historico|conteudo|revisar))?$/))) telaPainel(m[1] || 'progresso');
-  else {
-    const novo = !document.getElementById('inicio');
-    if (novo) landing();
-    const ancora = h.startsWith('#') && !h.startsWith('#/') ? document.getElementById(h.slice(1)) : null;
-    if (ancora) ancora.scrollIntoView(); else if (h.startsWith('#/') || novo) scrollTo(0, 0);
-    if (novo) focarConteudo(); else primeiraRota = false;
-    return;
+  const alvo = parseRota(location.hash), landingNaTela = !!document.getElementById('inicio');
+  // a key per history entry; entries opened by a link have no state yet, entries reached by back or forward do
+  const voltou = !!history.state?.k && history.state.k in posicoes;
+  const y = voltou ? posicoes[history.state.k] : null;
+  if (!history.state?.k) history.replaceState({ k: Math.random().toString(36).slice(2) }, '');
+  chave = history.state.k;
+  // the clamp that follows replacing taller content with shorter content must not be saved as a position
+  congelar();
+
+  if (precisaRedesenhar(alvo, landingNaTela)) {
+    limpar.forEach((f) => f()); limpar = [];
+    document.querySelectorAll('.modal').forEach((m) => m.remove());
+    document.title = TITULO;
+    if (alvo.tipo === 'simulado') telaSimulado(alvo.id);
+    else if (alvo.tipo === 'resultado') telaResultado(alvo.id, false);
+    else if (alvo.tipo === 'revisao') telaResultado(alvo.id, true);
+    else if (alvo.tipo === 'painel') telaPainel(alvo.aba);
+    else landing();
+  } else {
+    document.querySelectorAll('.modal').forEach((m) => m.remove());
   }
-  scrollTo(0, 0);
-  focarConteudo();
+  // an unknown simulado or result sends the visitor home through a new hashchange: nothing to place here
+  if (parseRota(location.hash).tipo !== alvo.tipo) return;
+  if (y !== null) irPara(y);
+  else if (alvo.tipo === 'landing' && alvo.ancora && document.getElementById(alvo.ancora)) document.getElementById(alvo.ancora).scrollIntoView({ behavior: 'instant' });
+  else irPara(0);
+  if (alvo.tipo === 'landing' && landingNaTela) primeiraRota = false; else focarConteudo();
 }
 addEventListener('hashchange', rota);
 rota();
