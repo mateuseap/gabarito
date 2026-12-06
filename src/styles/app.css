@@ -546,3 +546,5 @@ html { overflow-x: clip; }
 .hero { overflow-x: clip; }
 .delta { letter-spacing: 0; white-space: nowrap; }
 .hero { padding-inline: 24px; }
+/* panel and result headers: the brand mark already goes home, so on a phone only the main action stays */
+@media (max-width: 760px) { .acoes-topo { min-width: 0; } .acoes-topo .btn-glass { display: none; } .topo .acoes-cab { min-width: 0; } }
