@@ -221,7 +221,7 @@ function painel(inicial = 'progresso', pagina = false) {
             ${ABAS.map(([id, nome, ico]) => `<button class="it ${id === inicial ? 'on' : ''}" role="tab" id="aba-${id}" aria-selected="${id === inicial}" aria-controls="painelMain" tabindex="${id === inicial ? 0 : -1}" data-aba="${id}">${I[ico]}${nome}</button>`).join('')}
           </div>
           <div class="it plano">${I.pessoa}${st ? 'Salvo neste aparelho' : 'Grátis, sem conta'}</div></aside>
-        <main id="painelMain" role="tabpanel" aria-labelledby="aba-${inicial}">${abaPainel(inicial)}</main>
+        <div class="pp-main" id="painelMain" role="tabpanel" aria-labelledby="aba-${inicial}">${abaPainel(inicial)}</div>
       </div>
       ${pagina ? '' : `<a class="abrir-painel" href="#/painel/${inicial}">Abrir meu painel ${I.seta}</a>`}
       <div class="abas-mobile" role="tablist" aria-label="Painel">${ABAS.map(([id, nome]) => `<button role="tab" aria-selected="${id === inicial}" data-aba="${id}">${nome}</button>`).join('')}</div>
