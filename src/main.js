@@ -654,7 +654,7 @@ function telaPainel(aba) {
   const st = estatisticas();
   document.title = 'Meu painel | Gabarito';
   app.innerHTML = `<div class="page-light"></div>
-  ${cabecalho(`<span class="acoes-topo"><a class="btn btn-glass btn-sm" href="#/">Início</a><a class="btn btn-acc btn-sm" href="#catalogo">Fazer um simulado</a></span>`, false)}
+  ${cabecalho(`<span class="acoes-topo"><a class="btn btn-glass btn-sm" href="#/">Início</a><a class="btn btn-acc btn-sm" href="#catalogo"><span class="so-largo">Fazer um simulado</span><span class="so-curto" aria-hidden="true">Simulado</span></a></span>`, false)}
   <main class="pagina-painel" id="conteudo">
     <div class="page sec-head"><span class="eyebrow">Meu painel</span><h1 class="h2">${st ? 'Seu progresso.' : 'Seu painel começa aqui.'}<br><span class="dim">${st ? `${st.feitos} ${st.feitos === 1 ? 'simulado feito, salvo' : 'simulados feitos, salvos'} neste aparelho.` : 'Faça um simulado e ele aparece aqui.'}</span></span></h1></div>
     ${painel(aba, true)}
