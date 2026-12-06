@@ -1,6 +1,7 @@
 import './styles/app.css';
 import { CATEGORIAS, EM_BREVE, PROVAS, provaDoSimulado, simulados, totalQuestoes } from './data/catalogo.js';
 import { corrigir, formatarTempo, montarTentativa } from './motor.js';
+import { acaoPrincipal, resumoSimulados } from './progresso.js';
 
 // Progress lives in the student's browser only: no account, no server.
 const CHAVE = 'gabarito:v1';
@@ -247,7 +248,6 @@ function ligarPainel(pagina = false) {
 
 function landing() {
   const { tentativas, emAndamento } = ler();
-  const melhor = (id) => { const ts = tentativas.filter((t) => t.simuladoId === id); return ts.length ? ts.reduce((a, t) => (t.resultado.acertos > a.resultado.acertos ? t : a)) : null; };
   const prim = simulados(PROVAS[0])[0];
   const continuar = emAndamento && provaDoSimulado(emAndamento.simuladoId);
   const marcas = [...PROVAS.map((p) => [p.sigla, p.nome, p.cor]), ...EM_BREVE.map((p) => [p.sigla, p.nome, p.cor])];
@@ -282,11 +282,11 @@ function landing() {
       <div class="sec-head rv"><span class="eyebrow">Simulados</span><h2 class="h2" id="t-cat">Escolha a sua prova.</h2>
         <p class="lede">Cada simulado é uma prova completa. As alternativas mudam de ordem a cada tentativa, então refazer é treinar, não decorar.</p></div>
       <div class="abas rv" data-d="1" role="group" aria-label="Filtrar por categoria">
-        <button aria-pressed="true" data-cat="todas">Todas</button>
-        ${CATEGORIAS.map((c) => `<button aria-pressed="false" data-cat="${c.id}">${esc(c.nome)}</button>`).join('')}
+        ${[{ id: 'todas', nome: 'Todas' }, ...CATEGORIAS].map((c) => `<button type="button" aria-pressed="${c.id === filtroCat}" data-cat="${c.id}">${esc(c.nome)}</button>`).join('')}
       </div>
-      <div class="provas">${PROVAS.map((p, i) => cartaoProva(p, melhor, i)).join('')}</div>
-      <div class="breve rv">${EM_BREVE.map((b) => `<div data-cat="${b.categoria}"><span class="selo-prova" style="--cor:${b.cor}">${esc(b.sigla)}</span><span>${esc(b.nome)}<br><span class="small">em breve</span></span></div>`).join('')}</div>
+      <div class="provas" id="provas">${PROVAS.map((p, i) => cartaoProva(p, ler(), i)).join('')}</div>
+      <div class="breve-bloco rv" id="breve"><h3 class="breve-t">Em breve</h3>
+        <ul class="breve">${EM_BREVE.map((b) => `<li data-cat="${b.categoria}"><span class="selo-prova" style="--cor:${b.cor}" aria-hidden="true">${esc(b.sigla)}</span><span class="breve-nome">${esc(b.nome)}<span class="small">${esc(CATEGORIAS.find((c) => c.id === b.categoria)?.nome || '')}</span></span></li>`).join('')}</ul></div>
     </div>
   </section>
 
@@ -327,7 +327,7 @@ function landing() {
           .map(([n, t, p], i) => `<div class="passo rv" data-d="${i}"><span class="num">Passo ${n}</span><h3>${t}</h3><p>${p}</p></div>`).join('')}
       </div>
       ${PROVAS.map((p) => `
-      <div class="detalhe rv">
+      <div class="detalhe rv" id="prova-${p.id}">
         <div class="sec-head"><span class="eyebrow">${esc(p.curto)}</span><h3 class="h2" style="font-size:28px">${esc(p.nome)}</h3><p class="lede">${esc(p.descricao)}</p>
           <p class="small">Fonte: <a href="${p.fonte.url}" target="_blank" rel="noopener">${esc(p.fonte.nome)}</a></p></div>
         <div><ul class="regras">${p.regras.map((r) => `<li>${I.check}<span>${esc(r)}</span></li>`).join('')}</ul>
@@ -371,13 +371,27 @@ function landing() {
   aoSair(() => clearInterval(t));
 }
 
-function cartaoProva(p, melhor, i) {
-  const sims = simulados(p);
-  return `<article class="prova-card rv" data-d="${i % 2}" data-cat="${p.categoria}" style="--cor:${p.cor}">
-    <div class="cab"><span class="selo-prova">${esc(p.sigla)}</span><div><h3>${esc(p.nome)}</h3><span class="sub">${esc(p.curto)} · ${p.idioma === 'en' ? 'questões em inglês' : 'em português'}</span></div></div>
-    <p>${esc(p.resumo)}</p>
-    <div class="fatos"><span>${p.formato.questoes} questões</span><span>${p.formato.minutos} min</span><span>${p.formato.alternativas} alternativas</span><span>${sims.length} simulados</span></div>
-    <div class="sims">${sims.map((s) => { const m = melhor(s.id); return `<a class="sim-linha" href="#/simulado/${s.id}"><span class="n">${esc(s.titulo)}</span>${m ? `<span class="m">${esc(m.resultado.nota.valor)}${esc(m.resultado.nota.max)}</span>` : ''}<span class="ir">${I.seta}</span></a>`; }).join('')}</div>
+// Fixed anatomy, same on every card: badge and name, summary, format facts, simulado picker, actions.
+// The picker is a numbered grid, so an exam with 3 or 8 simulados takes the same card height.
+function cartaoProva(p, { tentativas, emAndamento }, i) {
+  const sims = simulados(p), r = resumoSimulados(sims, tentativas, emAndamento), acao = acaoPrincipal(r);
+  const cat = CATEGORIAS.find((c) => c.id === p.categoria);
+  const f = p.formato;
+  const fato = (v, k) => `<div><dt>${k}</dt><dd>${v}</dd></div>`;
+  const tile = (x) => {
+    const estado = x.emAndamento ? 'em andamento' : x.feito ? `feito, melhor nota ${x.nota.valor} de ${x.nota.max.replace('/', '')}` : 'ainda não feito';
+    return `<li><a class="sim-n${x.feito ? ' feito' : ''}${x.emAndamento ? ' andamento' : ''}" href="#/simulado/${x.id}" aria-label="${esc(x.titulo)}, ${estado}" title="${esc(x.titulo)}: ${estado}">
+      <span class="num" aria-hidden="true">${x.numero}</span><span class="nt" aria-hidden="true">${x.feito ? esc(x.nota.valor + (x.nota.max.length <= 3 ? x.nota.max : '')) : x.emAndamento ? '···' : ''}</span>${x.feito ? `<span class="ok" aria-hidden="true">${I.check}</span>` : ''}</a></li>`;
+  };
+  return `<article class="prova-card rv" data-d="${i % 3}" data-cat="${p.categoria}" style="--cor:${p.cor}" aria-labelledby="pc-${p.id}">
+    <div class="pc-cab"><span class="selo-prova" aria-hidden="true">${esc(p.sigla)}</span><div class="pc-nome"><span class="pc-cat">${esc(cat?.nome || '')}</span><h3 id="pc-${p.id}">${esc(p.nome)}</h3><span class="sub">${esc(p.curto)} · ${p.idioma === 'en' ? 'questões em inglês' : 'em português'}</span></div></div>
+    <p class="pc-resumo">${esc(p.resumo)}</p>
+    <dl class="fatos">${fato(f.questoes, 'questões')}${fato(f.minutos, 'minutos')}${fato(f.alternativas, 'alternativas')}${fato(r.total, 'simulados')}</dl>
+    <div class="sim-bloco"><div class="sim-cab"><h4 id="sims-${p.id}">Simulados</h4><span class="sim-prog">${r.feitos} de ${r.total} feitos</span></div>
+      <ol class="sim-grade" aria-labelledby="sims-${p.id}">${r.itens.map(tile).join('')}</ol>
+      <div class="sim-barra" aria-hidden="true"><i style="width:${r.total ? Math.round((r.feitos / r.total) * 100) : 0}%"></i></div></div>
+    <div class="pc-acoes"><a class="btn btn-acc" href="#/simulado/${acao.alvo.id}">${esc(acao.rotulo)}${I.seta}</a>
+      <p class="pc-links"><a href="#prova-${p.id}">Regras e formato</a><a href="${p.fonte.url}" target="_blank" rel="noopener" aria-label="Fonte oficial de ${esc(p.nome)} (abre em nova aba)">Fonte oficial<span aria-hidden="true"> ↗</span></a></p></div>
   </article>`;
 }
 const feat = (ico, t, p, demo) => `<li class="feat"><div class="demo">${demo}</div><div class="txt"><div class="t"><span class="ico">${ico}</span><h3>${t}</h3></div><p>${p}</p></div></li>`;
@@ -434,11 +448,19 @@ function ligarFeats() {
   addEventListener('pointermove', mover); addEventListener('pointerup', soltar);
   aoSair(() => { cancelAnimationFrame(raf); io.disconnect(); removeEventListener('pointermove', mover); removeEventListener('pointerup', soltar); });
 }
+// the filter survives a re-render (leaving for a simulado and coming back keeps the chosen category)
+let filtroCat = 'todas';
+function filtrarCatalogo(cat, avisar) {
+  filtroCat = cat;
+  document.querySelectorAll('.abas button').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.cat === cat)));
+  document.querySelectorAll('.provas [data-cat], .breve [data-cat]').forEach((el) => { el.hidden = cat !== 'todas' && el.dataset.cat !== cat; });
+  const breve = document.getElementById('breve');
+  if (breve) breve.hidden = !breve.querySelector('[data-cat]:not([hidden])');
+  if (avisar) anunciar(`${document.querySelectorAll('.provas [data-cat]:not([hidden])').length} provas`);
+}
 function ligarAbas() {
-  document.querySelectorAll('.abas button').forEach((b) => b.onclick = () => {
-    document.querySelectorAll('.abas button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-    document.querySelectorAll('.provas [data-cat], .breve [data-cat]').forEach((el) => { el.hidden = b.dataset.cat !== 'todas' && el.dataset.cat !== b.dataset.cat; });
-  });
+  document.querySelectorAll('.abas button').forEach((b) => b.onclick = () => filtrarCatalogo(b.dataset.cat, true));
+  filtrarCatalogo(filtroCat, false);
 }
 
 // ---------------- exam ----------------
