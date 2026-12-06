@@ -71,6 +71,43 @@ a chuva é promessa antiga
 que nunca deixa de vir.`,
 };
 
+const BIBLIOTECA = {
+  titulo: 'A biblioteca da praça',
+  corpo: `Na praça da minha rua, entre o coreto e o ponto de ônibus, há uma casinha de madeira pintada de azul. Dentro dela, em duas prateleiras, moram uns trinta livros. Qualquer pessoa pode pegar um e levar para casa; só pedem que, em troca, deixe outro no lugar.
+
+Quem teve a ideia foi dona Zefa, professora aposentada. Ela contou que o projeto começou com uma única caixa de papelão e muita teimosia. No início, muitos achavam que os livros sumiriam em uma semana. Passaram-se três anos, e a casinha continua cheia, porque a vizinhança aprendeu que ler também é uma forma de cuidar do bairro.
+
+Hoje, no fim da tarde, as crianças sentam no banco do coreto e disputam o gibi mais gasto. Dona Zefa observa de longe e sorri, como quem vê uma planta crescer.`,
+};
+
+const CARTAZ = {
+  titulo: 'Campanha do agasalho',
+  corpo: `CAMPANHA DO AGASALHO
+
+Doe o que está sobrando no seu armário e aqueça quem passa frio!
+
+Receberemos casacos, cobertores e meias em bom estado até o dia 30 de junho, na secretaria da escola, das 8h às 16h.
+
+Participe: um gesto pequeno faz muita diferença.`,
+};
+
+const BICICLETA = {
+  titulo: 'A bicicleta do meu avô',
+  corpo: `Meu avô guardava na garagem uma bicicleta preta, de guidão largo e pedal de borracha gasta. Ninguém mais a usava desde que ele machucara o joelho, mas ele a limpava toda sexta-feira, como quem cuida de um velho amigo.
+
+Um dia, perguntei por que insistia em manter aquilo, se a bicicleta nunca mais sairia dali. Ele passou o pano no banco e respondeu: "Não é para andar, é para lembrar". Naquela bicicleta, ele atravessara a cidade para namorar minha avó, levara meu pai pequeno à escola e, uma vez, fugira da chuva debaixo de uma marquise.
+
+Entendi, então, que alguns objetos servem menos ao presente do que à memória. Hoje, a bicicleta está na minha garagem. Eu a limpo toda sexta-feira.`,
+};
+
+const MARE = {
+  titulo: 'Maré (poema)',
+  corpo: `A maré chega devagar,
+beija a areia e vai embora.
+Deixa conchas no lugar
+e saudade a toda hora.`,
+};
+
 export const PORTUGUES = [
   // ---------- simulado 1 ----------
   [
@@ -149,5 +186,31 @@ export const PORTUGUES = [
     q('Coesão', 'Assinale a alternativa em que o conectivo expressa causa.', 'Não saiu de casa porque estava chovendo.', ['Não saiu de casa, mas estava chovendo.', 'Não saiu de casa, logo estava chovendo.', 'Não saiu de casa quando estava chovendo.', 'Não saiu de casa, embora estivesse chovendo.'], '"Porque" introduz o motivo do fato: causa.'),
     q('Gêneros e sequências', 'Um texto que apresenta uma opinião e a defende com argumentos, buscando convencer o leitor, é predominantemente:', 'argumentativo.', ['narrativo.', 'descritivo.', 'injuntivo.', 'expositivo.'], 'Defender um ponto de vista com argumentos é a marca da sequência argumentativa, como no artigo de opinião.'),
     q('Sinonímia e antonímia', 'Em "O rio quase some na estiagem", a palavra "estiagem" tem como antônimo:', 'cheia.', ['seca.', 'calor.', 'verão.', 'sertão.'], 'Estiagem é o período sem chuva, de seca. O contrário é a cheia, quando o rio enche.', RIO),
+  ],
+  // ---------- simulado 7 ----------
+  [
+    q('Ideia principal', 'Qual é a ideia central do texto sobre a casinha de livros da praça?', 'Uma biblioteca comunitária na praça funciona pela troca de livros e fortalece o cuidado coletivo com o bairro.', ['Dona Zefa deixou a profissão de professora para abrir uma livraria.', 'Os livros da casinha desapareceram em uma semana por falta de cuidado.', 'As crianças da rua preferem gibis a qualquer outro tipo de leitura.', 'O coreto da praça foi reformado com a doação de livros.'], 'O texto conta como a casinha de livros funciona (pega um, deixa outro) e mostra que a vizinhança passou a cuidar dela e do bairro.', BIBLIOTECA),
+    q('Sentido contextual', 'No trecho "o projeto começou com uma única caixa de papelão e muita teimosia", a palavra "teimosia" indica que a ideia:', 'exigiu persistência de quem a começou, apesar da desconfiança dos outros.', ['foi criada sem nenhum planejamento e por acaso.', 'dependeu do dinheiro de grandes patrocinadores.', 'foi imposta pela prefeitura aos moradores.', 'foi abandonada logo depois do início.'], 'Logo depois o texto diz que muitos achavam que os livros sumiriam. Insistir mesmo assim é persistência, a "teimosia" de dona Zefa.', BIBLIOTECA),
+    q('Referenciação', 'No trecho "Ela contou que o projeto começou com uma única caixa de papelão", o pronome "Ela" refere-se a:', 'dona Zefa.', ['à casinha de madeira.', 'à vizinhança.', 'à praça.', 'a uma das crianças.'], 'A frase anterior diz que "Quem teve a ideia foi dona Zefa". O pronome "Ela" retoma esse nome.', BIBLIOTECA),
+    q('Coesão', 'Em "a casinha continua cheia, porque a vizinhança aprendeu que ler também é uma forma de cuidar do bairro", o conectivo "porque" introduz:', 'a causa de a casinha continuar cheia.', ['uma oposição ao que foi dito antes.', 'uma condição para a casinha continuar cheia.', 'a finalidade de a casinha continuar cheia.', 'o momento em que a casinha ficou cheia.'], '"Porque" apresenta o motivo: a casinha segue cheia por causa do aprendizado da vizinhança.', BIBLIOTECA),
+    q('Figuras de linguagem', 'No trecho "Dona Zefa observa de longe e sorri, como quem vê uma planta crescer", a figura de linguagem empregada é:', 'comparação.', ['antítese.', 'hipérbole.', 'eufemismo.', 'metonímia.'], 'O conectivo "como" aproxima duas ideias (o olhar de dona Zefa e o de quem vê uma planta crescer) de forma explícita: comparação.', BIBLIOTECA),
+    q('Gêneros e sequências', 'O texto "Campanha do agasalho" pertence ao gênero:', 'cartaz de campanha, que convida o leitor a agir.', ['notícia, que relata um fato já ocorrido.', 'receita, que ensina a preparar um alimento.', 'carta pessoal, escrita a um amigo.', 'poema, organizado em versos e estrofes.'], 'O texto é curto, tem título em destaque, usa verbos no imperativo ("Doe", "Participe") e convoca o público a doar: cartaz de campanha.', CARTAZ),
+    q('Ideias secundárias', 'De acordo com o cartaz, onde e até quando as doações podem ser entregues?', 'Na secretaria da escola, até 30 de junho.', ['Em qualquer loja da cidade, até 30 de junho.', 'Na secretaria da escola, depois de 30 de junho.', 'Na casa dos organizadores, até as 16h de qualquer dia.', 'No armário de cada aluno, até o fim do ano.'], 'O terceiro parágrafo diz: "até o dia 30 de junho, na secretaria da escola, das 8h às 16h".', CARTAZ),
+    q('Concordância', 'Assinale a frase em que a concordância está de acordo com a norma-padrão.', 'Os alunos ficaram bastante animados com a visita.', ['Os alunos ficaram bastantes animados com a visita.', 'Os alunos ficou bastante animados com a visita.', 'Os aluno ficaram bastante animados com a visita.', 'Os alunos ficaram bastante animado com a visita.'], '"Bastante" é advérbio quando modifica um adjetivo ("animados") e, nesse caso, não varia. O verbo "ficaram" concorda com "os alunos".'),
+    q('Pontuação', 'Assinale a frase pontuada corretamente.', 'Dona Zefa, professora aposentada, criou a biblioteca.', ['Dona Zefa professora aposentada, criou a biblioteca.', 'Dona Zefa, professora aposentada criou a biblioteca.', 'Dona Zefa, professora, aposentada, criou, a biblioteca.', 'Dona Zefa professora, aposentada criou a biblioteca.'], '"Professora aposentada" é um aposto, que explica "dona Zefa". O aposto vem isolado por vírgulas antes e depois.'),
+    q('Regência', 'Assinale a frase em que a regência do verbo "preferir" está de acordo com a norma-padrão.', 'Prefiro café a chá.', ['Prefiro café do que chá.', 'Prefiro mais café que chá.', 'Prefiro café que chá.', 'Prefiro café de chá.'], '"Preferir" pede a preposição "a": preferir uma coisa a outra. Não se usa "do que" nem "que" com esse verbo.'),
+  ],
+  // ---------- simulado 8 ----------
+  [
+    q('Ideia principal', 'Qual é a ideia central do texto sobre a bicicleta do avô?', 'Alguns objetos guardados valem mais pela memória que despertam do que pela utilidade.', ['Bicicletas antigas são mais resistentes que as modernas.', 'Andar de bicicleta faz bem para o joelho dos idosos.', 'O avô se mudou porque não tinha mais espaço para a bicicleta.', 'A limpeza semanal é a melhor forma de conservar um objeto.'], 'O avô diz que a bicicleta "não é para andar, é para lembrar", e o narrador conclui que há objetos que servem "menos ao presente do que à memória".', BICICLETA),
+    q('Sentido contextual', 'Na fala "Não é para andar, é para lembrar", o avô quer dizer que a bicicleta:', 'tem valor afetivo, porque guarda lembranças de momentos importantes.', ['está quebrada e não pode mais ser usada.', 'deve ser vendida para ajudar a família.', 'serve apenas como enfeite para a garagem.', 'precisa ser consertada antes de ser usada.'], 'Logo depois, o narrador lista momentos vividos com a bicicleta (o namoro, a escola do filho, a chuva). Ela vale pelas lembranças.', BICICLETA),
+    q('Classes de palavras', 'No trecho "ele a limpava toda sexta-feira", a palavra "a" é:', 'pronome oblíquo, que retoma "a bicicleta".', ['artigo definido, que acompanha um substantivo.', 'preposição, que liga duas palavras.', 'conjunção, que liga duas orações.', 'advérbio, que indica tempo.'], 'O "a" está antes do verbo "limpava" e substitui "a bicicleta", o objeto limpo. Por isso é pronome (oblíquo), e não artigo.', BICICLETA),
+    q('Termos da oração', 'Em "Ele passou o pano no banco", o termo "o pano" exerce a função de:', 'objeto direto.', ['sujeito.', 'objeto indireto.', 'predicativo do sujeito.', 'adjunto adnominal.'], 'Quem passa, passa algo: "o pano" completa o verbo sem preposição, e é objeto direto. "No banco" indica o lugar.', BICICLETA),
+    q('Gêneros e sequências', 'O texto "A bicicleta do meu avô" é predominantemente:', 'narrativo, pois conta fatos e traz um narrador, personagens e passagem do tempo.', ['injuntivo, pois dá ordens ao leitor.', 'argumentativo, pois defende uma tese com dados.', 'expositivo, pois explica um conceito científico.', 'descritivo, pois só apresenta características de um objeto.'], 'Há narrador em primeira pessoa, diálogo, ações no passado e um desfecho. Predomina a sequência narrativa.', BICICLETA),
+    q('Figuras de linguagem', 'No verso "A maré chega devagar, beija a areia e vai embora", ocorre:', 'personificação, pois uma ação humana é atribuída à maré.', ['ironia, pois se diz o contrário do que se pensa.', 'antítese, pois se opõem duas ideias contrárias.', 'hipérbole, pois há exagero.', 'pleonasmo, pois se repete uma ideia já expressa.'], '"Beijar" é ação humana. Ao atribuí-la à maré, o poeta personifica o mar.', MARE),
+    q('Linguagem literária', 'Quais pares de palavras rimam no poema?', 'devagar e lugar; embora e hora.', ['maré e areia; embora e saudade.', 'devagar e embora; lugar e hora.', 'chega e conchas; vai e hora.', 'areia e conchas; lugar e saudade.'], 'Rima é a repetição de sons no fim dos versos: "devagar" com "lugar" e "embora" com "hora".', MARE),
+    q('Crase', 'Assinale a frase em que o uso do acento indicativo de crase está correto.', 'Entregamos o convite às alunas do sétimo ano.', ['Entregamos o convite à alunos do sétimo ano.', 'Começamos à estudar para a prova.', 'Falei à ela sobre o projeto.', 'Ficamos frente à frente com o diretor.'], '"Entregar a" + "as alunas" = "às alunas". Não há crase antes de palavra masculina, de verbo, de pronome pessoal nem em expressões com palavra repetida.'),
+    q('Homonímia e paronímia', 'Assinale a frase em que "mau" e "mal" estão empregados corretamente.', 'Ele acordou de mau humor porque dormiu mal.', ['Ele acordou de mal humor porque dormiu mau.', 'Ele acordou de mau humor porque dormiu mau.', 'Ele acordou de mal humor porque dormiu mal.', 'Dormiu mau e, por isso, estava de mal humor.'], '"Mau" é o contrário de "bom" (adjetivo: mau humor). "Mal" é o contrário de "bem" (advérbio: dormiu mal).'),
+    q('Variedades da língua', 'A mensagem "vc vai na festa? bora junto" é adequada a qual situação?', 'A uma conversa informal entre amigos, em aplicativo de mensagens.', ['A um requerimento enviado à diretoria da escola.', 'A um ofício dirigido à prefeitura.', 'A um discurso de formatura diante dos convidados.', 'A uma carta de apresentação para uma vaga de emprego.'], 'Abreviações ("vc") e expressões coloquiais ("bora") são adequadas a contextos informais. Textos formais pedem a norma-padrão.'),
   ],
 ];

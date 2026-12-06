@@ -29,14 +29,17 @@ Quem chega numa prova sem ter treinado no ritmo dela perde pontos por tempo, nã
 
 | Prova | Formato do simulado | Simulados | Fonte |
 |--|--|--|--|
-| 🟩 **ETE Pernambuco 2027** | 20 questões, 5 alternativas, 60 min, 10 Português + 10 Matemática | 6 | [Edital ETE 2027.1](https://www.educacaoprofissional.org/selecao/downloads/3/EDITAL-ETE-INTEGRADO-2027_.pdf) |
-| 🟧 **AWS Cloud Practitioner (CLF-C02)** | 20 questões, 4 alternativas, 28 min, domínios 24/30/34/12% | 2 | [Exam Guide CLF-C02](https://d1.awsstatic.com/training-and-certification/docs-cloud-practitioner/AWS-Certified-Cloud-Practitioner_Exam-Guide.pdf) |
+| 🟩 **ETE Pernambuco 2027** | 20 questões, 5 alternativas, 60 min, 10 Português + 10 Matemática | 8 | [Edital ETE 2027.1](https://www.educacaoprofissional.org/selecao/downloads/3/EDITAL-ETE-INTEGRADO-2027_.pdf) |
+| 🟧 **AWS Cloud Practitioner (CLF-C02)** | 20 questões, 4 alternativas, 28 min, domínios 24/30/34/12% | 5 | [Exam Guide CLF-C02](https://d1.awsstatic.com/training-and-certification/docs-cloud-practitioner/AWS-Certified-Cloud-Practitioner_Exam-Guide.pdf) |
+| 🟦 **Microsoft Azure Fundamentals (AZ-900)** | 20 questões, 4 alternativas, 18 min, domínios 25/40/35% (5/8/7 questões) | 3 | [Study guide AZ-900](https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-900) |
 
-Na fila: IFPE Integrado, ENEM, AWS Solutions Architect Associate e Microsoft Azure Fundamentals.
+Na fila: IFPE Integrado, ENEM e AWS Solutions Architect Associate.
+
+O simulado do Azure segue o mesmo princípio: a prova real tem 45 minutos e, em geral, de 40 a 60 questões, então o simulado de 20 questões usa 18 minutos. A nota de 100 a 1000 também é uma estimativa.
 
 A ETE é uma prova única para as 71 Escolas Técnicas Estaduais de Pernambuco, inclusive a ETE José Humberto de Moura Cavalcanti, em Limoeiro. O simulado da AWS mantém o ritmo da prova real (65 questões em 90 minutos) e a proporção de domínios; a nota de 100 a 1000 é uma estimativa, porque a AWS usa um modelo de pontuação próprio.
 
-Todas as questões são inéditas, escritas a partir do conteúdo oficial. O Gabarito não tem vínculo com a SEE-PE, a AWS ou outras bancas.
+Todas as questões são inéditas, escritas a partir do conteúdo oficial. O Gabarito não tem vínculo com a SEE-PE, a AWS, a Microsoft ou outras bancas.
 
 <img src="docs/assets/catalogo.png" width="760" alt="Catálogo de provas com ETE Pernambuco 2027 e AWS Cloud Practitioner" />
 
@@ -72,7 +75,7 @@ O catálogo é o ponto de extensão. Nada na interface é específico de uma pro
 - **Mais um simulado de uma prova existente:** acrescente um bloco de questões em cada arquivo de disciplina (por exemplo `src/data/portugues.js` e `src/data/matematica.js`). O simulado aparece sozinho.
 - **Outra prova:** crie o arquivo de questões e acrescente uma entrada em `PROVAS`, em `src/data/catalogo.js`, com formato, regras, fonte, disciplinas e as funções `avaliar` e `nota`.
 
-Cada questão tem `topico`, `enunciado`, `certa`, `erradas`, `explicacao` e, opcionalmente, `texto` (o texto-base). Os testes em `test/conteudo.test.js` garantem, para todas as provas, que cada simulado tem o tamanho do formato, que nenhuma questão tem alternativa repetida e que nenhum enunciado se repete. Também conferem as regras do edital da ETE e os pesos de domínio da AWS.
+Cada questão tem `topico`, `enunciado`, `certa`, `erradas`, `explicacao` e, opcionalmente, `texto` (o texto-base). Os testes em `test/conteudo.test.js` garantem, para todas as provas, que cada simulado tem o tamanho do formato, que nenhuma questão tem alternativa repetida e que nenhum enunciado se repete. Também conferem as regras do edital da ETE e os pesos de domínio da AWS e do Azure.
 
 ## Desenvolvimento
 
