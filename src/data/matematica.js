@@ -83,4 +83,30 @@ export const MATEMATICA = [
     q('Lei angular de Tales', 'Num triângulo, um ângulo externo mede 110° e um dos ângulos internos não adjacentes a ele mede 50°. Quanto mede o outro ângulo interno não adjacente?', '60°', ['40°', '50°', '70°', '130°'], 'O ângulo externo é igual à soma dos dois internos não adjacentes: 110° − 50° = 60°.'),
     q('Sistemas de medidas', 'Uma garrafa tem 1,5 L de suco. Quantos copos de 250 mL dá para encher?', '6', ['4', '5', '7', '60'], '1,5 L = 1500 mL. 1500 ÷ 250 = 6.'),
   ],
+  // ---------- simulado 7 ----------
+  [
+    q('Quatro operações', 'Uma papelaria vendeu 3 caixas de lápis com 48 unidades cada e 5 pacotes com 36 lápis cada. Quantos lápis foram vendidos ao todo?', '324', ['288', '334', '384', '180'], '3 × 48 = 144 e 5 × 36 = 180. 144 + 180 = 324.'),
+    q('Frações', 'Dos 36 alunos de uma turma, 5/9 gostam de futebol. Quantos alunos não gostam de futebol?', '16', ['20', '4', '31', '18'], '5/9 de 36 = 20 alunos gostam. 36 − 20 = 16 não gostam.'),
+    q('Porcentagem', 'O preço de um livro subiu de R$ 40,00 para R$ 46,00. Qual foi o aumento percentual?', '15%', ['6%', '13%', '14%', '20%'], 'Aumento = 46 − 40 = 6. A taxa se calcula sobre o preço antigo: 6 ÷ 40 = 0,15 = 15%.'),
+    q('Razão e proporção', 'Em um mapa, 3 cm representam 45 km. Dois municípios estão a 7 cm de distância no mapa. Qual é a distância real entre eles?', '105 km', ['95 km', '112 km', '135 km', '315 km'], 'Cada centímetro vale 45 ÷ 3 = 15 km. 7 × 15 = 105 km.'),
+    q('Regra de três composta', 'Cinco máquinas iguais produzem 600 peças em 4 horas. Quantas peças 8 dessas máquinas produzem em 3 horas?', '720', ['640', '900', '960', '1.280'], 'Uma máquina produz 600 ÷ (5 × 4) = 30 peças por hora. 8 máquinas em 3 horas: 8 × 3 × 30 = 720.'),
+    q('Equações do 1º grau', 'Qual é o valor de x na equação 3(x − 4) = 2x + 5?', '17', ['7', '9', '−7', '1'], '3x − 12 = 2x + 5, então 3x − 2x = 5 + 12 e x = 17.'),
+    q('Sistemas lineares', 'Em um estacionamento há carros (4 rodas) e motos (2 rodas), num total de 25 veículos e 70 rodas. Quantos são os carros?', '10', ['15', '20', '12', '5'], 'c + m = 25 e 4c + 2m = 70. Multiplicando a primeira por 2: 2c + 2m = 50. Subtraindo: 2c = 20, c = 10 (e m = 15).'),
+    q('Triângulos', 'Em um triângulo retângulo, os catetos medem 8 cm e 15 cm. Quanto mede a hipotenusa?', '17 cm', ['23 cm', '13 cm', '21 cm', '12 cm'], 'Pelo teorema de Pitágoras: h² = 8² + 15² = 64 + 225 = 289, logo h = 17.'),
+    q('Médias', 'A média aritmética de cinco números é 12. Quatro deles somam 47. Qual é o quinto número?', '13', ['12', '14', '11', '15'], 'A soma dos cinco é 5 × 12 = 60. O quinto é 60 − 47 = 13.'),
+    q('Sistemas de medidas', 'Uma caixa-d\'água tem formato de bloco retangular com 2 m de comprimento, 1,5 m de largura e 1 m de altura. Quantos litros cabem nela quando está cheia?', '3.000 L', ['300 L', '30 L', '4.500 L', '30.000 L'], 'Volume = 2 × 1,5 × 1 = 3 m³. Como 1 m³ = 1.000 L, cabem 3.000 L.'),
+  ],
+  // ---------- simulado 8 ----------
+  [
+    q('Expressões numéricas', 'Qual é o valor de 36 ÷ 4 + 3 · (8 − 5)² − 10?', '26', ['36', '8', '98', '14'], 'Parênteses: 8 − 5 = 3. Potência: 3² = 9. Multiplicação e divisão: 36 ÷ 4 = 9 e 3 · 9 = 27. Depois: 9 + 27 − 10 = 26.'),
+    q('Números decimais', 'Joana comprou 2,5 kg de arroz a R$ 4,80 o quilo e pagou com uma nota de R$ 20,00. Quanto recebeu de troco?', 'R$ 8,00', ['R$ 7,50', 'R$ 9,00', 'R$ 12,00', 'R$ 8,40'], '2,5 × 4,80 = 12,00. Troco: 20,00 − 12,00 = 8,00.'),
+    q('Frações', 'Uma receita usa 3/4 de xícara de açúcar. Luís quer fazer só 2/3 dessa receita. Quanto de açúcar ele vai usar?', '1/2 de xícara', ['5/12 de xícara', '9/8 de xícara', '1/4 de xícara', '2/3 de xícara'], '2/3 de 3/4 = (2 × 3) ÷ (3 × 4) = 6/12 = 1/2.'),
+    q('Porcentagem', 'Um produto de R$ 80,00 recebeu um desconto de 20% e, depois, um acréscimo de 20% sobre o novo preço. Qual é o preço final?', 'R$ 76,80', ['R$ 80,00', 'R$ 96,00', 'R$ 64,00', 'R$ 78,40'], 'Com 20% de desconto: 80 × 0,8 = 64. Com 20% de acréscimo sobre 64: 64 × 1,2 = 76,80. Os percentuais incidem sobre bases diferentes e não se anulam.'),
+    q('Divisão proporcional', 'Três sócios investiram R$ 2.000,00, R$ 3.000,00 e R$ 5.000,00 e vão dividir um lucro de R$ 8.000,00 em partes proporcionais ao valor investido. Quanto recebe quem investiu R$ 3.000,00?', 'R$ 2.400,00', ['R$ 1.600,00', 'R$ 2.000,00', 'R$ 3.000,00', 'R$ 4.000,00'], 'A soma dos investimentos é 10.000. Cada real investido rende 8.000 ÷ 10.000 = 0,80. 3.000 × 0,80 = 2.400.'),
+    q('Produtos notáveis', 'Qual é o desenvolvimento de (2x + 3)²?', '4x² + 12x + 9', ['4x² + 9', '2x² + 6x + 9', '4x² + 6x + 9', '4x² + 12x + 3'], '(a + b)² = a² + 2ab + b². Com a = 2x e b = 3: 4x² + 2 · 2x · 3 + 9 = 4x² + 12x + 9.'),
+    q('Polígonos', 'Quantas diagonais tem um decágono (polígono de 10 lados)?', '35', ['20', '30', '45', '70'], 'd = n(n − 3) ÷ 2 = 10 · 7 ÷ 2 = 35.'),
+    q('Ângulos', 'Dois ângulos são complementares, e um deles é o dobro do outro. Quanto mede o maior?', '60°', ['30°', '45°', '120°', '150°'], 'Complementares somam 90°. x + 2x = 90°, então x = 30° e o maior mede 2x = 60°.'),
+    q('Raiz quadrada', 'Qual é o valor de √196 − √81?', '5', ['7', '13', '23', '√115'], '√196 = 14 e √81 = 9. 14 − 9 = 5. Não se pode escrever √(196 − 81): a raiz não se distribui sobre a subtração, então calcula-se cada raiz antes.'),
+    q('Médias', 'A média das notas das 4 primeiras provas de Rita foi 7,5. Na quinta prova, ela tirou 9,0. Qual é a média das cinco provas?', '7,8', ['8,25', '7,5', '8,0', '7,2'], 'Soma das quatro: 4 × 7,5 = 30. Com a quinta: 30 + 9 = 39. Média: 39 ÷ 5 = 7,8.'),
+  ],
 ];

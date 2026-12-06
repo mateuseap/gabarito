@@ -69,3 +69,42 @@ describe('AWS CLF-C02: pesos dos domínios', () => {
     expect(r.avaliacao.status).toBe('ok');
   });
 });
+
+describe('contagem de simulados', () => {
+  it.each([['ete-pe-2027', 8], ['aws-clf-c02', 5], ['azure-az900', 3]])('%s tem %i simulados', (id, n) => {
+    expect(simulados(buscarProva(id))).toHaveLength(n);
+  });
+
+  it('ETE: todo simulado tem 10 de Português e 10 de Matemática', () => {
+    const ete = buscarProva('ete-pe-2027');
+    for (const s of simulados(ete)) for (const d of ete.disciplinas) expect(s.questoes.filter((q) => q.disciplina === d.id)).toHaveLength(10);
+  });
+});
+
+describe('Azure AZ-900: pesos dos domínios', () => {
+  const az = buscarProva('azure-az900');
+  const contagem = (s) => ['d1', 'd2', 'd3'].map((d) => s.questoes.filter((q) => q.disciplina === d).length);
+
+  it('cada simulado tem 5/8/7 em 20 questões', () => {
+    for (const s of simulados(az)) expect(contagem(s)).toEqual([5, 8, 7]);
+  });
+
+  it('5/8/7 fica dentro das faixas oficiais: 25-30%, 35-40% e 30-35%', () => {
+    const [a, b, c] = contagem(simulados(az)[0]).map((n) => (n / 20) * 100);
+    expect(a).toBeGreaterThanOrEqual(25); expect(a).toBeLessThanOrEqual(30);
+    expect(b).toBeGreaterThanOrEqual(35); expect(b).toBeLessThanOrEqual(40);
+    expect(c).toBeGreaterThanOrEqual(30); expect(c).toBeLessThanOrEqual(35);
+  });
+
+  it('estimativa: 14 de 20 acertos fica em 730, acima dos 700', () => {
+    const t = montarTentativa(simulados(az)[0], 11);
+    t.questoes.forEach((q, i) => { t.respostas[i] = i < 14 ? q.certa : q.erradas[0]; });
+    const r = corrigir(az, t);
+    expect(r.nota.valor).toBe('730');
+    expect(r.avaliacao.status).toBe('ok');
+  });
+
+  it('cita a fonte oficial na Microsoft Learn', () => {
+    expect(az.fonte.url).toMatch(/^https:\/\/learn\.microsoft\.com\//);
+  });
+});
