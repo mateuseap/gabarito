@@ -1,18 +1,77 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gabarito: simulados no formato real da prova</title>
 <meta name="description" content="Simulados grátis no formato exato de cada prova, com cronômetro, correção na hora e explicação de cada questão. ETE Pernambuco, AWS Cloud Practitioner e mais.">
-<meta name="theme-color" content="#060608">
+<link rel="canonical" href="https://gabarito.lab.mateuseap.com/">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#060608">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4f6f1">
+<script>
+/* sets the theme before first paint: stored choice, then the OS preference, then light */
+(function () {
+  var d = document.documentElement, t = null;
+  try { t = localStorage.getItem('gabarito-theme'); } catch (e) {}
+  if (t !== 'light' && t !== 'dark') {
+    try { t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; } catch (e) { t = 'light'; }
+  }
+  d.setAttribute('data-theme', t);
+})();
+</script>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Gabarito">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:url" content="https://gabarito.lab.mateuseap.com/">
+<meta property="og:title" content="Gabarito: simulados no formato real da prova">
+<meta property="og:description" content="Simulados grátis no formato exato de cada prova, com cronômetro, correção na hora e explicação de cada questão. ETE Pernambuco, AWS Cloud Practitioner e mais.">
+<meta property="og:image" content="https://gabarito.lab.mateuseap.com/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Gabarito: você treina, a prova fica fácil.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Gabarito: simulados no formato real da prova">
+<meta name="twitter:description" content="Simulados grátis no formato exato de cada prova, com cronômetro, correção na hora e explicação de cada questão.">
+<meta name="twitter:image" content="https://gabarito.lab.mateuseap.com/og-image.png">
+<meta name="twitter:image:alt" content="Gabarito: você treina, a prova fica fácil.">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://gabarito.lab.mateuseap.com/#website",
+      "url": "https://gabarito.lab.mateuseap.com/",
+      "name": "Gabarito",
+      "description": "Simulados grátis no formato exato de cada prova, com cronômetro, correção na hora e explicação de cada questão.",
+      "inLanguage": "pt-BR",
+      "publisher": { "@type": "Person", "name": "mateuseap", "url": "https://github.com/mateuseap" }
+    },
+    {
+      "@type": "LearningResource",
+      "@id": "https://gabarito.lab.mateuseap.com/#simulados",
+      "name": "Simulados Gabarito",
+      "url": "https://gabarito.lab.mateuseap.com/",
+      "description": "Simulados no formato real de seleções escolares e certificações de TI, com correção explicada.",
+      "learningResourceType": "practice test",
+      "educationalUse": "practice",
+      "interactivityType": "active",
+      "isAccessibleForFree": true,
+      "inLanguage": ["pt-BR", "en"],
+      "isPartOf": { "@id": "https://gabarito.lab.mateuseap.com/#website" }
+    }
+  ]
+}
+</script>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
 <div id="app"></div>
+<noscript><p class="noscript">O Gabarito precisa de JavaScript para rodar os simulados. Ative o JavaScript no navegador e recarregue a página.</p></noscript>
 <script type="module" src="/src/main.js"></script>
 </body>
 </html>

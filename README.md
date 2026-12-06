@@ -46,6 +46,7 @@ Todas as questões são inéditas, escritas a partir do conteúdo oficial. O Gab
 |--|--|
 | ⏱ **Cronômetro de prova** | O tempo não pausa, avisa nos últimos 5 minutos e entrega sozinho no fim |
 | 🔀 **Alternativas embaralhadas** | A ordem muda a cada tentativa, então refazer não é decorar a letra |
+| 🌗 **Tema claro e escuro** | Segue o sistema na primeira visita e guarda a escolha do botão no topo |
 | ⌨️ **Atalhos de teclado** | Setas para navegar entre questões, A a E para marcar |
 | 🧭 **Mapa de questões** | Pular entre questões e ver o que já foi respondido |
 | 📊 **Resultado por matéria** | Nota no formato da prova, acertos por matéria ou domínio, aviso de eliminação ou de aprovação |
