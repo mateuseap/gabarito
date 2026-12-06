@@ -7,9 +7,59 @@ const CHAVE = 'gabarito:v1';
 const ler = () => { try { return JSON.parse(localStorage.getItem(CHAVE)) || { tentativas: [], emAndamento: null }; } catch { return { tentativas: [], emAndamento: null }; } };
 const gravar = (d) => { try { localStorage.setItem(CHAVE, JSON.stringify(d)); } catch { /* private mode: the attempt still works, it just is not saved */ } };
 
+// Theme contract: data-theme on <html>; stored choice, then the OS preference, then light.
+// The inline script in index.html sets it before first paint; this keeps it in sync afterwards.
+const TEMA_CHAVE = 'gabarito-theme';
+const COR_TEMA = { dark: '#060608', light: '#f4f6f1' };
+const temaAtual = () => (document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
+const rotuloTema = () => (temaAtual() === 'dark' ? 'Mudar para o tema claro' : 'Mudar para o tema escuro');
+function aplicarTema(t, escolhido) {
+  document.documentElement.dataset.theme = t;
+  if (escolhido) {
+    try { localStorage.setItem(TEMA_CHAVE, t); } catch { /* private mode: the choice lasts for this visit only */ }
+    // an explicit choice can differ from the OS, so both theme-color tags follow it
+    document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', COR_TEMA[t]));
+  }
+  document.querySelectorAll('[data-tema-toggle]').forEach((b) => b.setAttribute('aria-label', rotuloTema()));
+}
+const guardado = () => { try { return localStorage.getItem(TEMA_CHAVE); } catch { return null; } };
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', (e) => { if (guardado() !== 'light' && guardado() !== 'dark') aplicarTema(e.matches ? 'dark' : 'light', false); });
+// one delegated listener serves every screen's toggle, pause button and skip link
+document.addEventListener('click', (e) => {
+  const tg = e.target.closest('[data-tema-toggle]');
+  if (tg) { aplicarTema(temaAtual() === 'dark' ? 'light' : 'dark', true); return; }
+  const ps = e.target.closest('[data-pausar]');
+  if (ps) {
+    const off = document.documentElement.dataset.motion !== 'off';
+    if (off) document.documentElement.dataset.motion = 'off'; else delete document.documentElement.dataset.motion;
+    document.querySelectorAll('[data-pausar]').forEach((b) => { b.setAttribute('aria-pressed', String(off)); b.querySelector('.txt-p').textContent = off ? 'Retomar animações' : 'Pausar animações'; });
+    return;
+  }
+  const pu = e.target.closest('[data-pular]');
+  if (pu) { e.preventDefault(); const m = document.getElementById('conteudo'); if (m) { m.tabIndex = -1; m.focus(); m.scrollIntoView(); } }
+});
+
 const app = document.getElementById('app');
+// a polite live region that outlives every re-render, for announcements to screen readers
+const anuncio = Object.assign(document.createElement('p'), { className: 'sr', id: 'anuncio' });
+anuncio.setAttribute('aria-live', 'polite'); anuncio.setAttribute('role', 'status');
+document.body.append(anuncio);
+const anunciar = (msg) => { anuncio.textContent = ''; setTimeout(() => { anuncio.textContent = msg; }, 50); };
+const TITULO = document.title;
+// modals: Escape closes (through the element marked data-fechar) and Tab stays inside
+addEventListener('keydown', (e) => {
+  const m = document.querySelector('.modal'); if (!m) return;
+  if (e.key === 'Escape') { const c = m.querySelector('[data-fechar]'); if (c) { e.preventDefault(); c.click(); } }
+  if (e.key === 'Tab') {
+    const f = [...m.querySelectorAll('a[href], button:not([disabled])')]; if (!f.length) return;
+    const i = f.indexOf(document.activeElement);
+    if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && (i === f.length - 1 || i < 0)) { e.preventDefault(); f[0].focus(); }
+  }
+});
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const LETRAS = 'ABCDE';
+const botaoTema = () => `<button type="button" class="icone-btn tema-toggle" data-tema-toggle aria-label="${rotuloTema()}">${I.lua}${I.sol}</button>`;
+const botaoPausar = () => `<button type="button" class="btn btn-glass btn-sm pausar" data-pausar aria-pressed="${document.documentElement.dataset.motion === 'off'}">${I.pausa}<span class="txt-p">${document.documentElement.dataset.motion === 'off' ? 'Retomar animações' : 'Pausar animações'}</span></button>`;
 let limpar = [];
 const aoSair = (fn) => limpar.push(fn);
 
@@ -29,6 +79,9 @@ const I = {
   stats: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>',
   hist: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2"/></svg>',
   livro: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19V5"/></svg>',
+  lua: '<svg class="lua" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>',
+  sol: '<svg class="sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+  pausa: '<svg class="ico-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg><svg class="ico-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>',
   pessoa: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',
 };
 
@@ -45,10 +98,10 @@ const MASCOTE = `<svg class="mascote" viewBox="0 0 120 120" aria-hidden="true">
 // ---------------- shared bits ----------------
 function cabecalho(acao = `<a class="btn btn-acc btn-sm" href="#catalogo">Ver simulados</a>`, links = true) {
   const feitos = ler().tentativas.length;
-  return `<header class="topo" id="topo"><div class="barra">
+  return `<a class="pular" href="#conteudo" data-pular>Pular para o conteúdo</a><header class="topo" id="topo"><div class="barra">
     <a class="marca" href="#/">${I.marca}Gabarito</a>
-    ${links ? `<nav aria-label="Principal"><a href="#/painel">Meu painel${feitos ? ` <span class="contador">${feitos}</span>` : ''}</a><a href="#catalogo">Simulados</a><a href="#recursos">Recursos</a><a href="#perguntas">Perguntas</a></nav>` : ''}
-    ${acao}</div></header>`;
+    ${links ? `<nav aria-label="Principal"><a href="#/painel">Meu painel${feitos ? ` <span class="contador" aria-label="${feitos} ${feitos === 1 ? 'simulado feito' : 'simulados feitos'}">${feitos}</span>` : ''}</a><a href="#catalogo">Simulados</a><a href="#recursos">Recursos</a><a href="#perguntas">Perguntas</a></nav>` : ''}
+    <div class="acoes-cab">${links ? `<a class="icone-btn painel-ico" href="#/painel" aria-label="Meu painel">${I.stats}</a>` : ''}${botaoTema()}${acao}</div></div></header>`;
 }
 function ligarTopo() {
   const topo = document.getElementById('topo'); if (!topo) return;
@@ -112,8 +165,8 @@ function abaPainel(aba) {
     return `<div class="filtro"><span class="pill">${st ? 'Todos os simulados' : 'Últimos 30 dias'}</span>${st ? `<span class="pill acc">${st.feitos} ${st.feitos === 1 ? 'feito' : 'feitos'}</span>` : exemplo}</div>
       <div class="card full"><div class="k">Acertos nos simulados</div>
         <div class="v big">${st ? pctTxt(st.melhor) : '82%'}<span class="delta">↑ ${st ? 'melhor nota' : '40 pontos'}</span></div>
-        <svg class="grafico" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="ga" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#a8e05f" stop-opacity=".3"/><stop offset="1" stop-color="#a8e05f" stop-opacity="0"/></linearGradient></defs>
-          <path d="${d} L${w} ${h} L0 ${h} Z" fill="url(#ga)"/><path class="linha" d="${d}" fill="none" stroke="#a8e05f" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg>
+        <svg class="grafico" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="ga" x1="0" x2="0" y1="0" y2="1"><stop class="g-fill" offset="0" stop-opacity=".3"/><stop class="g-fill" offset="1" stop-opacity="0"/></linearGradient></defs>
+          <path d="${d} L${w} ${h} L0 ${h} Z" fill="url(#ga)"/><path class="linha g-linha" d="${d}" fill="none" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg>
         <div class="grafico-eixo"><span>${st ? 'primeiro simulado' : '14 simulados atrás'}</span><span>${st ? 'último' : 'hoje'}</span></div></div>
       ${card('Simulados feitos', st ? st.feitos : 14, st ? '' : '<span class="delta">↑ 18%</span>')}
       ${card('Média de acertos', st ? pctTxt(st.media) : '63%')}
@@ -202,7 +255,7 @@ function landing() {
 
   app.innerHTML = `<div class="page-light"></div>
   ${cabecalho()}
-  <main>
+  <main id="conteudo">
   <section class="hero page" id="inicio">
     ${MASCOTE}
     <span class="tag">Simulados para provas de seleção e certificações</span>
@@ -221,16 +274,16 @@ function landing() {
 
   <section class="sec" aria-labelledby="t-marcas">
     <div class="page sec-head center rv"><h2 class="h2-sm" id="t-marcas">Do ensino técnico à nuvem</h2><p class="lede">Cada prova tem o formato real: número de questões, alternativas, tempo e regra de aprovação.</p></div>
-    <div class="page"><div class="marquee rv" data-d="1"><div class="trilho"><ul>${lista}</ul><ul aria-hidden="true">${lista}</ul></div></div></div>
+    <div class="page"><div class="marquee rv" data-d="1"><div class="trilho"><ul>${lista}</ul><ul aria-hidden="true">${lista}</ul></div></div><div class="faixa-ctl">${botaoPausar()}</div></div>
   </section>
 
   <section class="sec" id="catalogo" aria-labelledby="t-cat">
     <div class="page">
       <div class="sec-head rv"><span class="eyebrow">Simulados</span><h2 class="h2" id="t-cat">Escolha a sua prova.</h2>
         <p class="lede">Cada simulado é uma prova completa. As alternativas mudam de ordem a cada tentativa, então refazer é treinar, não decorar.</p></div>
-      <div class="abas rv" data-d="1" role="tablist" aria-label="Categoria">
-        <button role="tab" aria-selected="true" data-cat="todas">Todas</button>
-        ${CATEGORIAS.map((c) => `<button role="tab" aria-selected="false" data-cat="${c.id}">${esc(c.nome)}</button>`).join('')}
+      <div class="abas rv" data-d="1" role="group" aria-label="Filtrar por categoria">
+        <button aria-pressed="true" data-cat="todas">Todas</button>
+        ${CATEGORIAS.map((c) => `<button aria-pressed="false" data-cat="${c.id}">${esc(c.nome)}</button>`).join('')}
       </div>
       <div class="provas">${PROVAS.map((p, i) => cartaoProva(p, melhor, i)).join('')}</div>
       <div class="breve rv">${EM_BREVE.map((b) => `<div data-cat="${b.categoria}"><span class="selo-prova" style="--cor:${b.cor}">${esc(b.sigla)}</span><span>${esc(b.nome)}<br><span class="small">em breve</span></span></div>`).join('')}</div>
@@ -242,12 +295,12 @@ function landing() {
     <div class="feats-wrap rv" data-d="1" role="region" aria-roledescription="carrossel" aria-label="Recursos">
       <button class="seta seta-esq" id="featsPrev" aria-label="Recurso anterior">${I.esq}</button>
       <button class="seta seta-dir" id="featsNext" aria-label="Próximo recurso">${I.seta}</button>
-      <ul class="feats" id="feats">
+      <ul class="feats" id="feats" tabindex="0" aria-label="Recursos do Gabarito. Use as setas para a esquerda e a direita para navegar.">
         ${feat(I.relogio, 'O tempo da prova real', 'O cronômetro não pausa e a prova fecha sozinha no fim, como no dia. Você aprende o seu ritmo antes de valer.', `
-          <svg class="gauge" viewBox="0 0 260 170" aria-hidden="true"><path d="M30 150a100 100 0 0 1 200 0" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="14" stroke-linecap="round"/>
-          <path class="arco" pathLength="1" d="M30 150a100 100 0 0 1 200 0" fill="none" stroke="#a8e05f" stroke-width="14" stroke-linecap="round"/>
-          <text x="130" y="128" text-anchor="middle" font-size="44" font-weight="500" fill="#fff" letter-spacing="-2" id="gaugeT">60:00</text>
-          <text x="130" y="156" text-anchor="middle" font-size="13" fill="#9d9daa">minutos restantes</text></svg>`)}
+          <svg class="gauge" viewBox="0 0 260 170" aria-hidden="true"><path class="ico-gauge-ring" d="M30 150a100 100 0 0 1 200 0" fill="none" stroke-width="14" stroke-linecap="round"/>
+          <path class="arco ico-gauge-arc" pathLength="1" d="M30 150a100 100 0 0 1 200 0" fill="none" stroke-width="14" stroke-linecap="round"/>
+          <text x="130" y="128" text-anchor="middle" class="g-t" font-size="44" font-weight="500" letter-spacing="-2" id="gaugeT">60:00</text>
+          <text class="g-s" x="130" y="156" text-anchor="middle" font-size="13">minutos restantes</text></svg>`)}
         ${feat(I.check, 'Correção explicada', 'Ao entregar, cada questão mostra a resposta certa e o porquê. Errar vira aula, não frustração.', `
           <div class="riscado"><s>B) 2/8</s><s>D) 5/8</s><span class="ok">${I.check} C) 3/8: comeram 5 de 8 pedaços</span><s>A) 1/8</s></div>`)}
         ${feat(I.alvo, 'O que revisar', 'O resultado separa os assuntos em que você errou, do jeito que o edital ou o guia oficial organiza.', `
@@ -262,6 +315,7 @@ function landing() {
         ${feat(I.cadeado, 'Seu progresso é seu', 'Sem conta e sem servidor: notas e histórico ficam só no seu navegador. Ninguém mais vê.', `
           <div class="cadeado"><div class="disp">${I.cadeado}</div><span>salvo só neste aparelho</span></div>`)}
       </ul>
+      <div class="faixa-ctl">${botaoPausar()}</div>
     </div>
   </section>
 
@@ -306,9 +360,9 @@ function landing() {
 
   <footer><div class="page cols">
     <div><a class="marca" href="#/">${I.marca}Gabarito</a><p style="margin-top:12px">Simulados inéditos. Sem vínculo com a SEE-PE, a AWS ou outras bancas.</p></div>
-    <div><h4>Provas</h4>${PROVAS.map((p) => `<a href="#catalogo">${esc(p.nome)}</a>`).join('')}</div>
-    <div><h4>Produto</h4><a href="#recursos">Recursos</a><a href="#como">Como funciona</a><a href="#perguntas">Perguntas</a></div>
-    <div><h4>Projeto</h4><a href="https://github.com/mateuseap/gabarito" target="_blank" rel="noopener">GitHub</a><a href="https://github.com/mateuseap/gabarito/issues" target="_blank" rel="noopener">Sugerir uma prova</a><a href="https://github.com/mateuseap/gabarito/blob/main/LICENSE" target="_blank" rel="noopener">Licença MIT</a></div>
+    <div><h2 class="rodape-t">Provas</h2>${PROVAS.map((p) => `<a href="#catalogo">${esc(p.nome)}</a>`).join('')}</div>
+    <div><h2 class="rodape-t">Produto</h2><a href="#recursos">Recursos</a><a href="#como">Como funciona</a><a href="#perguntas">Perguntas</a></div>
+    <div><h2 class="rodape-t">Projeto</h2><a href="https://github.com/mateuseap/gabarito" target="_blank" rel="noopener">GitHub</a><a href="https://github.com/mateuseap/gabarito/issues" target="_blank" rel="noopener">Sugerir uma prova</a><a href="https://github.com/mateuseap/gabarito/blob/main/LICENSE" target="_blank" rel="noopener">Licença MIT</a></div>
   </div></footer>`;
 
   ligarTopo(); ligarReveal(); ligarPainel(); ligarFeats(); ligarAbas();
@@ -346,7 +400,7 @@ function ligarFeats() {
   const quadro = (t) => {
     raf = requestAnimationFrame(quadro);
     const dt = Math.min(64, t - (ultimo || t)); ultimo = t;
-    if (pausado || !visivel || animando || reduzido) return;
+    if (pausado || !visivel || animando || reduzido || document.documentElement.dataset.motion === 'off') return;
     resto += (VEL * dt) / 1000;
     const px = Math.floor(resto); if (!px) return;
     resto -= px; row.scrollLeft += px; normalizar();
@@ -369,7 +423,7 @@ function ligarFeats() {
   row.addEventListener('touchstart', pausa(true), { passive: true });
   row.addEventListener('touchend', () => setTimeout(pausa(false), 2500), { passive: true });
   row.addEventListener('scroll', () => { if (!animando) normalizar(); }, { passive: true });
-  row.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') saltar(1); if (e.key === 'ArrowLeft') saltar(-1); });
+  row.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') { e.preventDefault(); saltar(1); } if (e.key === 'ArrowLeft') { e.preventDefault(); saltar(-1); } });
   const io = new IntersectionObserver(([e]) => { visivel = e.isIntersecting; }, { threshold: .2 });
   io.observe(row);
   // drag with the mouse
@@ -382,7 +436,7 @@ function ligarFeats() {
 }
 function ligarAbas() {
   document.querySelectorAll('.abas button').forEach((b) => b.onclick = () => {
-    document.querySelectorAll('.abas button').forEach((x) => x.setAttribute('aria-selected', String(x === b)));
+    document.querySelectorAll('.abas button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
     document.querySelectorAll('.provas [data-cat], .breve [data-cat]').forEach((el) => { el.hidden = b.dataset.cat !== 'todas' && el.dataset.cat !== b.dataset.cat; });
   });
 }
@@ -395,10 +449,11 @@ function telaSimulado(simuladoId) {
   if (!t || t.simuladoId !== sim.id) {
     const outro = t && provaDoSimulado(t.simuladoId);
     app.innerHTML = `<div class="page-light"></div><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mt"><div>
-      <span class="eyebrow">${esc(prova.nome)}</span><h3 id="mt">${esc(sim.titulo)}</h3>
+      <span class="eyebrow">${esc(prova.nome)}</span><h1 id="mt">${esc(sim.titulo)}</h1>
       <p>${prova.formato.questoes} questões, ${prova.formato.minutos} minutos. O cronômetro começa quando você clicar em começar e não pausa. No fim do tempo, a prova é entregue sozinha.${prova.idioma === 'en' ? ' As questões são em inglês, como na prova real.' : ''}</p>
       ${outro ? `<p class="small">Você tem outro simulado em andamento (${esc(outro.nome)}). Começar este descarta aquele.</p>` : ''}
-      <div class="acoes"><a class="btn btn-glass btn-sm" href="#/">Voltar</a><button class="btn btn-acc btn-sm" id="comecar">Começar agora</button></div></div></div>`;
+      <div class="acoes"><a class="btn btn-glass btn-sm" href="#/" data-fechar>Voltar</a><button class="btn btn-acc btn-sm" id="comecar">Começar agora</button></div></div></div>`;
+    document.title = `${sim.titulo} · ${prova.nome} | Gabarito`;
     document.getElementById('comecar').onclick = () => { const d = ler(); d.emAndamento = montarTentativa(sim, (Math.random() * 2 ** 31) | 0); gravar(d); telaSimulado(simuladoId); };
     document.getElementById('comecar').focus();
     return;
@@ -408,31 +463,43 @@ function telaSimulado(simuladoId) {
   const salvar = () => { const d = ler(); d.emAndamento = { ...t, atual }; gravar(d); };
   const blocos = prova.disciplinas.map((d) => { const idx = t.questoes.map((q, i) => (q.disciplina === d.id ? i + 1 : 0)).filter(Boolean); return `${idx[0]}–${idx[idx.length - 1]}: ${d.curto}`; }).join(' · ');
 
+  const lg = prova.idioma === 'en' ? ' lang="en"' : '';
+  document.title = `${sim.titulo} · ${prova.nome} | Gabarito`;
+  // the whole screen is redrawn per question, so keyboard focus is put back on the same control
+  const focoAtual = () => {
+    const a = document.activeElement; if (!a || a === document.body) return null;
+    if (a.id) return `#${a.id}`;
+    if (a.dataset?.i !== undefined && a.closest('.grade')) return `.grade [data-i="${a.dataset.i}"]`;
+    return null;
+  };
   function render() {
     const q = t.questoes[atual], disc = prova.disciplinas.find((d) => d.id === q.disciplina);
-    const resp = Object.keys(t.respostas).length;
+    const resp = Object.keys(t.respostas).length, foco = focoAtual();
     app.innerHTML = `<div class="page-light"></div><div class="prova">
-      <div><div class="prova-top">
+      <header><div class="prova-top">
         <a class="marca" href="#/" aria-label="Sair para o início">${I.marca}</a>
-        <div class="t"><b>${esc(prova.curto)} · ${esc(sim.titulo)}</b><span>${resp} de ${t.questoes.length} respondidas</span></div>
+        <div class="t"><h1 class="tit">${esc(prova.curto)} · ${esc(sim.titulo)}</h1><span aria-live="polite">${resp} de ${t.questoes.length} respondidas</span></div>
         <span class="timer" id="timer" role="timer" aria-label="Tempo restante">${I.relogio}<span>--:--</span></span>
-        <button class="btn btn-acc btn-sm" id="entregar">Entregar</button></div>
-        <div class="progresso"><i style="width:${(resp / t.questoes.length) * 100}%"></i></div></div>
-      <div class="prova-corpo">
+        ${botaoTema()}<button class="btn btn-acc btn-sm" id="entregar">Entregar</button></div>
+        <div class="progresso" aria-hidden="true"><i style="width:${(resp / t.questoes.length) * 100}%"></i></div></header>
+      <main class="prova-corpo" id="conteudo">
         <div class="questao">
           <span class="disc">${esc(disc.nome)} <span>· questão ${atual + 1} de ${t.questoes.length}</span></span>
-          ${q.texto ? `<div class="texto-base"><h4>${esc(q.texto.titulo)}</h4><p>${esc(q.texto.corpo)}</p></div>` : ''}
-          <p class="enunciado">${esc(q.enunciado)}</p>
-          <div class="alts" role="radiogroup" aria-label="Alternativas">
-            ${q.alternativas.map((a, i) => `<button class="alt" role="radio" aria-checked="${t.respostas[atual] === a}" data-a="${esc(a)}"><span class="l">${LETRAS[i]}</span><span>${esc(a)}</span></button>`).join('')}
+          ${q.texto ? `<div class="texto-base" tabindex="0" role="region" aria-label="Texto-base"${lg}><h2>${esc(q.texto.titulo)}</h2><p>${esc(q.texto.corpo)}</p></div>` : ''}
+          <h2 class="enunciado"${lg}>${esc(q.enunciado)}</h2>
+          <div class="alts" role="radiogroup" aria-label="Alternativas"${lg}>
+            ${q.alternativas.map((a, i) => `<button class="alt" role="radio" aria-checked="${t.respostas[atual] === a}" data-a="${esc(a)}"><span class="l" aria-hidden="true">${LETRAS[i]}</span><span>${esc(a)}</span></button>`).join('')}
           </div>
         </div>
-        <nav class="mapa" aria-label="Questões"><h5>Questões</h5>
-          <div class="grade">${t.questoes.map((x, i) => `<button class="${t.respostas[i] !== undefined ? 'feita' : ''} ${i === atual ? 'atual' : ''}" data-i="${i}" aria-label="Questão ${i + 1}${t.respostas[i] !== undefined ? ', respondida' : ''}">${i + 1}</button>`).join('')}</div>
+        <nav class="mapa" aria-label="Mapa de questões"><h2 class="mapa-t">Questões</h2>
+          <div class="grade">${t.questoes.map((x, i) => `<button class="${t.respostas[i] !== undefined ? 'feita' : ''} ${i === atual ? 'atual' : ''}" data-i="${i}" ${i === atual ? 'aria-current="step"' : ''} aria-label="Questão ${i + 1}${t.respostas[i] !== undefined ? ', respondida' : ''}">${i + 1}</button>`).join('')}</div>
           <span class="legenda">${esc(blocos)}</span></nav>
-      </div>
-      <div class="prova-pe"><button class="btn btn-glass btn-sm" id="ant" ${atual === 0 ? 'disabled' : ''}>← Anterior</button><span class="small">Teclas: setas para navegar, ${LETRAS.slice(0, prova.formato.alternativas).split('').join(', ')} para marcar</span><button class="btn btn-glass btn-sm" id="prox" ${atual === t.questoes.length - 1 ? 'disabled' : ''}>Próxima →</button></div>
+      </main>
+      <nav class="prova-pe" aria-label="Anterior e próxima"><button class="btn btn-glass btn-sm" id="ant" ${atual === 0 ? 'disabled' : ''}>← Anterior</button><span class="small">Teclas: setas para navegar, ${LETRAS.slice(0, prova.formato.alternativas).split('').join(', ')} para marcar</span><button class="btn btn-glass btn-sm" id="prox" ${atual === t.questoes.length - 1 ? 'disabled' : ''}>Próxima →</button></nav>
     </div>`;
+    const g = app.querySelector('.grade'), at = g?.querySelector('.atual');
+    if (g && at && g.scrollWidth > g.clientWidth) g.scrollLeft = at.offsetLeft - g.clientWidth / 2 + at.offsetWidth / 2;
+    if (foco) app.querySelector(foco)?.focus({ preventScroll: true });
     app.querySelectorAll('.alt').forEach((b) => b.onclick = () => marcar(b.dataset.a));
     app.querySelectorAll('.grade button').forEach((b) => b.onclick = () => ir(+b.dataset.i));
     document.getElementById('ant').onclick = () => ir(atual - 1);
@@ -449,7 +516,7 @@ function telaSimulado(simuladoId) {
     app.querySelector('.prova-top .t span').textContent = `${n} de ${t.questoes.length} respondidas`;
     app.querySelector('.progresso i').style.width = `${(n / t.questoes.length) * 100}%`;
   };
-  const ir = (i) => { atual = Math.max(0, Math.min(t.questoes.length - 1, i)); salvar(); render(); scrollTo({ top: 0 }); };
+  const ir = (i) => { atual = Math.max(0, Math.min(t.questoes.length - 1, i)); salvar(); render(); scrollTo({ top: 0 }); anunciar(`Questão ${atual + 1} de ${t.questoes.length}`); };
   const teclas = (e) => {
     if (document.querySelector('.modal') || e.altKey || e.ctrlKey || e.metaKey) return;
     if (e.key === 'ArrowRight') ir(atual + 1);
@@ -457,17 +524,22 @@ function telaSimulado(simuladoId) {
     else { const k = LETRAS.indexOf(e.key.toUpperCase()); const q = t.questoes[atual]; if (k >= 0 && k < q.alternativas.length) marcar(q.alternativas[k]); }
   };
   addEventListener('keydown', teclas); aoSair(() => removeEventListener('keydown', teclas));
+  const avisados = new Set();
   function tick() {
     const resta = fimEm - Date.now(), el = document.getElementById('timer');
     if (resta <= 0) return entregar(true);
+    // timer milestones go to screen readers; the per-second tick stays silent
+    const marco = [1, 5, 10].find((m) => resta <= m * 60000);
+    if (marco && !avisados.has(marco)) { [1, 5, 10].filter((m) => m >= marco).forEach((m) => avisados.add(m)); anunciar(`Faltam ${marco === 1 ? 'menos de 1 minuto' : `${marco} minutos`}`); }
     if (el) { el.lastElementChild.textContent = formatarTempo(resta); el.classList.toggle('alerta', resta < 5 * 60000); }
   }
   function confirmar() {
     const falta = t.questoes.length - Object.keys(t.respostas).length;
     const m = document.createElement('div'); m.className = 'modal'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true');
-    m.innerHTML = `<div><h3>Entregar a prova?</h3><p>${falta ? `Você tem ${falta} ${falta === 1 ? 'questão' : 'questões'} sem resposta. Em branco vale zero.` : 'Todas as questões estão respondidas.'}</p><div class="acoes"><button class="btn btn-glass btn-sm" id="nao">Continuar</button><button class="btn btn-acc btn-sm" id="sim">Entregar</button></div></div>`;
+    m.setAttribute('aria-labelledby', 'mt');
+    m.innerHTML = `<div><h2 id="mt">Entregar a prova?</h2><p>${falta ? `Você tem ${falta} ${falta === 1 ? 'questão' : 'questões'} sem resposta. Em branco vale zero.` : 'Todas as questões estão respondidas.'}</p><div class="acoes"><button class="btn btn-glass btn-sm" id="nao" data-fechar>Continuar</button><button class="btn btn-acc btn-sm" id="sim">Entregar</button></div></div>`;
     document.body.append(m);
-    m.querySelector('#nao').onclick = () => m.remove();
+    m.querySelector('#nao').onclick = () => { m.remove(); document.getElementById('entregar')?.focus(); };
     m.querySelector('#sim').onclick = () => { m.remove(); entregar(false); };
     m.querySelector('#sim').focus();
   }
@@ -492,12 +564,13 @@ function telaResultado(id, revisao) {
   const anteriores = tentativas.filter((x) => x.simuladoId === feito.simuladoId && x.fim < feito.fim);
   const antes = anteriores.length ? anteriores[anteriores.length - 1] : null;
   const prox = simulados(prova)[sim.numero];
+  document.title = `Resultado: ${sim.titulo} · ${prova.nome} | Gabarito`;
   app.innerHTML = `<div class="page-light"></div>
   ${cabecalho('<span class="acoes-topo"><a class="btn btn-glass btn-sm" href="#/painel">Meu painel</a><a class="btn btn-glass btn-sm" href="#/">Início</a></span>', false)}
-  <main class="resultado">
-    <div class="nota rv"><span class="eyebrow">${esc(prova.nome)} · ${esc(sim.titulo)}${feito.acabouTempo ? ' · o tempo acabou' : ''}</span>
-      <div class="v">${esc(r.nota.valor)}<small>${esc(r.nota.max)}</small></div>
-      <span class="selo ${r.avaliacao.status}">${esc(r.avaliacao.texto)}</span>
+  <main class="resultado" id="conteudo">
+    <div class="nota rv"><h1 class="eyebrow">${esc(prova.nome)} · ${esc(sim.titulo)}${feito.acabouTempo ? ' · o tempo acabou' : ''}</h1>
+      <div class="v" aria-label="Nota: ${esc(r.nota.valor)} ${esc(r.nota.max.replace('/', 'de '))}">${esc(r.nota.valor)}<small>${esc(r.nota.max)}</small></div>
+      <span class="selo ${r.avaliacao.status}" role="status">${esc(r.avaliacao.texto)}</span>
       ${antes ? `<p class="small" style="margin-top:12px">Na tentativa anterior: ${esc(antes.resultado.nota.valor)}${esc(antes.resultado.nota.max)}</p>` : ''}</div>
     <div class="res-grid">
       ${r.porDisciplina.map((d, i) => `<div class="card rv" data-d="${i % 3}"><div class="k">${esc(d.nome)}</div><div class="v big">${d.acertos}<small style="font-size:18px;color:var(--muted)"> /${d.total}</small></div><div class="barras"><div class="t"><i style="--w:${(d.acertos / d.total) * 100}%"></i></div></div></div>`).join('')}
@@ -513,29 +586,34 @@ function telaResultado(id, revisao) {
 
 function telaRevisao(prova, sim, t, feito, r) {
   let atual = 0;
-  function render() {
+  const lg = prova.idioma === 'en' ? ' lang="en"' : '';
+  document.title = `Correção: ${sim.titulo} · ${prova.nome} | Gabarito`;
+  function render(foco) {
     const q = t.questoes[atual], disc = prova.disciplinas.find((d) => d.id === q.disciplina), resp = t.respostas[atual];
     app.innerHTML = `<div class="page-light"></div><div class="prova">
-      <div class="prova-top"><a class="marca" href="#/" aria-label="Início">${I.marca}</a>
-        <div class="t"><b>Correção · ${esc(sim.titulo)}</b><span>${esc(r.nota.valor)}${esc(r.nota.max)} · ${r.acertos} de ${r.total} certas</span></div>
-        <a class="btn btn-glass btn-sm" href="#/resultado/${feito.id}">Resumo</a></div>
-      <div class="prova-corpo">
+      <header><div class="prova-top"><a class="marca" href="#/" aria-label="Início">${I.marca}</a>
+        <div class="t"><h1 class="tit">Correção · ${esc(sim.titulo)}</h1><span>${esc(r.nota.valor)}${esc(r.nota.max)} · ${r.acertos} de ${r.total} certas</span></div>
+        ${botaoTema()}<a class="btn btn-glass btn-sm" href="#/resultado/${feito.id}">Resumo</a></div></header>
+      <main class="prova-corpo" id="conteudo">
         <div class="questao">
           <span class="disc">${esc(disc.nome)} <span>· questão ${atual + 1} · ${esc(q.topico)}</span></span>
-          ${q.texto ? `<div class="texto-base"><h4>${esc(q.texto.titulo)}</h4><p>${esc(q.texto.corpo)}</p></div>` : ''}
-          <p class="enunciado">${esc(q.enunciado)}</p>
-          <div class="alts">${q.alternativas.map((a, i) => `<div class="alt ${a === q.certa ? 'certa' : a === resp ? 'errada' : ''}"><span class="l">${LETRAS[i]}</span><span>${esc(a)}${a === resp && a !== q.certa ? ' <span class="small">(sua resposta)</span>' : ''}</span></div>`).join('')}</div>
+          ${q.texto ? `<div class="texto-base" tabindex="0" role="region" aria-label="Texto-base"${lg}><h2>${esc(q.texto.titulo)}</h2><p>${esc(q.texto.corpo)}</p></div>` : ''}
+          <h2 class="enunciado"${lg}>${esc(q.enunciado)}</h2>
+          <ul class="alts" role="list"${lg}>${q.alternativas.map((a, i) => `<li class="alt ${a === q.certa ? 'certa' : a === resp ? 'errada' : ''}"><span class="l" aria-hidden="true">${LETRAS[i]}</span><span>${esc(a)}${a === q.certa ? ' <span class="small marca-r">(resposta certa)</span>' : ''}${a === resp && a !== q.certa ? ' <span class="small marca-r">(sua resposta)</span>' : ''}</span></li>`).join('')}</ul>
           ${resp === undefined ? '<p class="small">Você deixou esta questão em branco.</p>' : ''}
-          <p class="explica">${I.luz}<span>${esc(q.explicacao)}</span></p>
+          <p class="explica"${lg}>${I.luz}<span>${esc(q.explicacao)}</span></p>
         </div>
-        <nav class="mapa" aria-label="Questões"><h5>Questões</h5>
-          <div class="grade">${t.questoes.map((x, i) => `<button class="${t.respostas[i] === x.certa ? 'certa' : 'errada'} ${i === atual ? 'atual' : ''}" data-i="${i}" aria-label="Questão ${i + 1}, ${t.respostas[i] === x.certa ? 'certa' : 'errada'}">${i + 1}</button>`).join('')}</div></nav>
-      </div>
-      <div class="prova-pe"><button class="btn btn-glass btn-sm" id="ant" ${atual === 0 ? 'disabled' : ''}>← Anterior</button><span></span><button class="btn btn-glass btn-sm" id="prox" ${atual === t.questoes.length - 1 ? 'disabled' : ''}>Próxima →</button></div>
+        <nav class="mapa" aria-label="Mapa de questões"><h2 class="mapa-t">Questões</h2>
+          <div class="grade">${t.questoes.map((x, i) => `<button class="${t.respostas[i] === x.certa ? 'certa' : 'errada'} ${i === atual ? 'atual' : ''}" data-i="${i}" ${i === atual ? 'aria-current="step"' : ''} aria-label="Questão ${i + 1}, ${t.respostas[i] === x.certa ? 'certa' : 'errada'}">${i + 1}</button>`).join('')}</div></nav>
+      </main>
+      <nav class="prova-pe" aria-label="Anterior e próxima"><button class="btn btn-glass btn-sm" id="ant" ${atual === 0 ? 'disabled' : ''}>← Anterior</button><span></span><button class="btn btn-glass btn-sm" id="prox" ${atual === t.questoes.length - 1 ? 'disabled' : ''}>Próxima →</button></nav>
     </div>`;
-    app.querySelectorAll('.grade button').forEach((b) => b.onclick = () => { atual = +b.dataset.i; render(); });
-    document.getElementById('ant').onclick = () => { atual--; render(); };
-    document.getElementById('prox').onclick = () => { atual++; render(); };
+    const g = app.querySelector('.grade'), at = g?.querySelector('.atual');
+    if (g && at && g.scrollWidth > g.clientWidth) g.scrollLeft = at.offsetLeft - g.clientWidth / 2 + at.offsetWidth / 2;
+    if (foco) app.querySelector(foco)?.focus({ preventScroll: true });
+    app.querySelectorAll('.grade button').forEach((b) => b.onclick = () => { atual = +b.dataset.i; render(`.grade [data-i="${atual}"]`); });
+    document.getElementById('ant').onclick = () => { atual--; render(atual === 0 ? '.grade .atual' : '#ant'); anunciar(`Questão ${atual + 1}`); };
+    document.getElementById('prox').onclick = () => { atual++; render(atual === t.questoes.length - 1 ? '.grade .atual' : '#prox'); anunciar(`Questão ${atual + 1}`); };
   }
   render();
 }
@@ -543,9 +621,10 @@ function telaRevisao(prova, sim, t, feito, r) {
 // ---------------- panel page ----------------
 function telaPainel(aba) {
   const st = estatisticas();
+  document.title = 'Meu painel | Gabarito';
   app.innerHTML = `<div class="page-light"></div>
   ${cabecalho(`<span class="acoes-topo"><a class="btn btn-glass btn-sm" href="#/">Início</a><a class="btn btn-acc btn-sm" href="#catalogo">Fazer um simulado</a></span>`, false)}
-  <main class="pagina-painel">
+  <main class="pagina-painel" id="conteudo">
     <div class="page sec-head"><span class="eyebrow">Meu painel</span><h1 class="h2">${st ? 'Seu progresso.' : 'Seu painel começa aqui.'}<br><span class="dim">${st ? `${st.feitos} ${st.feitos === 1 ? 'simulado feito, salvo' : 'simulados feitos, salvos'} neste aparelho.` : 'Faça um simulado e ele aparece aqui.'}</span></span></h1></div>
     ${painel(aba, true)}
     ${st ? `<div class="page acoes-painel"><button class="btn btn-glass btn-sm" id="exportar">Baixar meu histórico</button><button class="btn btn-glass btn-sm perigo" id="zerar">Apagar meu histórico</button></div>` : ''}
@@ -558,31 +637,39 @@ function telaPainel(aba) {
   });
   document.getElementById('zerar')?.addEventListener('click', () => {
     const m = document.createElement('div'); m.className = 'modal'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true');
-    m.innerHTML = `<div><h3>Apagar o histórico?</h3><p>Todas as notas, correções e o progresso deste aparelho serão apagados. Não dá para desfazer.</p><div class="acoes"><button class="btn btn-glass btn-sm" id="nao">Cancelar</button><button class="btn btn-acc btn-sm" id="sim">Apagar</button></div></div>`;
+    m.setAttribute('aria-labelledby', 'mt');
+    m.innerHTML = `<div><h2 id="mt">Apagar o histórico?</h2><p>Todas as notas, correções e o progresso deste aparelho serão apagados. Não dá para desfazer.</p><div class="acoes"><button class="btn btn-glass btn-sm" id="nao" data-fechar>Cancelar</button><button class="btn btn-acc btn-sm" id="sim">Apagar</button></div></div>`;
     document.body.append(m);
-    m.querySelector('#nao').onclick = () => m.remove();
+    m.querySelector('#nao').onclick = () => { m.remove(); document.getElementById('zerar')?.focus(); };
     m.querySelector('#sim').onclick = () => { gravar({ tentativas: [], emAndamento: null }); m.remove(); telaPainel('progresso'); };
     m.querySelector('#nao').focus();
   });
 }
 
 // ---------------- router ----------------
+let primeiraRota = true;
+// after a screen change keyboard and screen reader users start at the new content, not at the old link
+const focarConteudo = () => { const c = document.getElementById('conteudo'); if (c && !primeiraRota) { c.tabIndex = -1; c.focus({ preventScroll: true }); } primeiraRota = false; };
 function rota() {
   limpar.forEach((f) => f()); limpar = [];
   document.querySelectorAll('.modal').forEach((m) => m.remove());
   const h = location.hash;
   let m;
+  document.title = TITULO;
   if ((m = h.match(/^#\/simulado\/([\w-]+)$/))) telaSimulado(m[1]);
   else if ((m = h.match(/^#\/resultado\/(\w+)$/))) telaResultado(m[1], false);
   else if ((m = h.match(/^#\/revisao\/(\w+)$/))) telaResultado(m[1], true);
   else if ((m = h.match(/^#\/painel(?:\/(progresso|historico|conteudo|revisar))?$/))) telaPainel(m[1] || 'progresso');
   else {
-    if (!document.getElementById('inicio')) landing();
+    const novo = !document.getElementById('inicio');
+    if (novo) landing();
     const ancora = h.startsWith('#') && !h.startsWith('#/') ? document.getElementById(h.slice(1)) : null;
-    if (ancora) ancora.scrollIntoView(); else if (h.startsWith('#/')) scrollTo(0, 0);
+    if (ancora) ancora.scrollIntoView(); else if (h.startsWith('#/') || novo) scrollTo(0, 0);
+    if (novo) focarConteudo(); else primeiraRota = false;
     return;
   }
   scrollTo(0, 0);
+  focarConteudo();
 }
 addEventListener('hashchange', rota);
 rota();
