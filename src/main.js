@@ -3,6 +3,7 @@ import { CATEGORIAS, EM_BREVE, PROVAS, provaDoSimulado, simulados, totalQuestoes
 import { corrigir, formatarTempo, montarTentativa } from './motor.js';
 import { acaoPrincipal, resumoSimulados } from './progresso.js';
 import { parseRota, precisaRedesenhar } from './rota.js';
+import { revelar, revelarTudo } from './reveal.js';
 
 // Progress lives in the student's browser only: no account, no server.
 const CHAVE = 'gabarito:v1';
@@ -36,6 +37,7 @@ document.addEventListener('click', (e) => {
   if (ps) {
     const off = document.documentElement.dataset.motion !== 'off';
     if (off) document.documentElement.dataset.motion = 'off'; else delete document.documentElement.dataset.motion;
+    if (off) revelarTudo();
     document.querySelectorAll('[data-pausar]').forEach((b) => { b.setAttribute('aria-pressed', String(off)); b.querySelector('.txt-p').textContent = off ? 'Retomar animações' : 'Pausar animações'; });
     return;
   }
@@ -113,11 +115,7 @@ function ligarTopo() {
   addEventListener('scroll', f, { passive: true }); f();
   aoSair(() => removeEventListener('scroll', f));
 }
-function ligarReveal() {
-  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('vis'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -12% 0px' });
-  document.querySelectorAll('.rv').forEach((el) => io.observe(el));
-  aoSair(() => io.disconnect());
-}
+function ligarReveal() { aoSair(revelar()); }
 function estatisticas() {
   const { tentativas } = ler();
   if (!tentativas.length) return null;
@@ -464,6 +462,11 @@ function filtrarCatalogo(cat, avisar) {
 function ligarAbas() {
   document.querySelectorAll('.abas button').forEach((b) => b.onclick = () => filtrarCatalogo(b.dataset.cat, true));
   filtrarCatalogo(filtroCat, false);
+  // on narrow screens the filter row scrolls; fade its right edge while more options are hidden
+  const abas = document.querySelector('.abas'); if (!abas) return;
+  const dica = () => abas.classList.toggle('rola-mais', abas.scrollLeft + abas.clientWidth < abas.scrollWidth - 2);
+  abas.addEventListener('scroll', dica, { passive: true }); addEventListener('resize', dica, { passive: true }); dica();
+  aoSair(() => removeEventListener('resize', dica));
 }
 
 // ---------------- exam ----------------
