@@ -1,5 +1,6 @@
 // The catalog is the product's extension point: a new exam is one entry here
 // plus its question files. Nothing in the interface is specific to one exam.
+import { ARQUITETURA, CONCEITOS as AZ_CONCEITOS, GOVERNANCA } from './azure-az900.js';
 import { COBRANCA, CONCEITOS, SEGURANCA, TECNOLOGIA } from './aws-clf.js';
 import { MATEMATICA } from './matematica.js';
 import { PORTUGUES } from './portugues.js';
@@ -77,12 +78,45 @@ export const PROVAS = [
     nota(r) { return { valor: String(this.escala(r)), max: '/1000' }; },
     dicaResultado: 'Na prova real não há penalidade por erro: nunca deixe questão em branco.',
   },
+  {
+    id: 'azure-az900',
+    nome: 'Microsoft Azure Fundamentals',
+    curto: 'AZ-900',
+    categoria: 'cert',
+    idioma: 'en',
+    cor: '#4a9ff5',
+    sigla: 'AZ',
+    resumo: 'Certificação de entrada da Microsoft: conceitos de nuvem, serviços do Azure, gerenciamento e governança.',
+    descricao: 'Microsoft Certified: Azure Fundamentals (AZ-900), a certificação de entrada do Azure. As questões são em inglês, como na prova, e seguem os pesos oficiais dos três domínios.',
+    formato: { questoes: 20, alternativas: 4, minutos: 18 },
+    simuladoIgualReal: false,
+    regras: [
+      'Prova real: 45 minutos. A Microsoft não fixa o número de questões; em geral são de 40 a 60, com vários formatos de questão.',
+      'Nota de 1 a 1000. Para passar, 700.',
+      'Pesos dos domínios: Describe cloud concepts 25 a 30%, Describe Azure architecture and services 35 a 40%, Describe Azure management and governance 30 a 35%.',
+      'Cada simulado aqui tem 20 questões, 5 de conceitos, 8 de arquitetura e serviços e 7 de gerenciamento e governança (25%, 40% e 35%), dentro das faixas oficiais, com 18 minutos (o ritmo de 50 questões em 45 minutos).',
+      'A nota do simulado é uma estimativa na escala de 100 a 1000. A Microsoft usa um modelo de pontuação próprio.',
+    ],
+    fonte: { nome: 'Study guide for Exam AZ-900: Microsoft Azure Fundamentals (Microsoft Learn, skills measured as of July 20, 2026)', url: 'https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-900' },
+    disciplinas: [
+      { id: 'd1', nome: 'Describe cloud concepts', curto: 'Concepts', blocos: AZ_CONCEITOS },
+      { id: 'd2', nome: 'Describe Azure architecture and services', curto: 'Architecture', blocos: ARQUITETURA },
+      { id: 'd3', nome: 'Describe Azure management and governance', curto: 'Governance', blocos: GOVERNANCA },
+    ],
+    // ponytail: linear 100-1000 estimate; Microsoft scaling is unpublished, so this is a practice signal only
+    escala: (r) => Math.round(100 + (900 * r.acertos) / r.total),
+    avaliar(r) {
+      const s = this.escala(r);
+      return s >= 700 ? { status: s >= 850 ? 'otimo' : 'ok', texto: `Estimativa ${s}: acima dos 700 para passar` } : { status: 'eliminado', texto: `Estimativa ${s}: abaixo dos 700 para passar` };
+    },
+    nota(r) { return { valor: String(this.escala(r)), max: '/1000' }; },
+    dicaResultado: 'Questão em branco não pontua: responda todas antes de entregar.',
+  },
 ];
 
 export const EM_BREVE = [
   { sigla: 'IFPE', nome: 'IFPE Integrado', categoria: 'selecao', cor: '#56b6c2' },
   { sigla: 'SAA', nome: 'AWS Solutions Architect Associate', categoria: 'cert', cor: '#ff9900' },
-  { sigla: 'AZ', nome: 'Microsoft Azure Fundamentals', categoria: 'cert', cor: '#4a9ff5' },
   { sigla: 'ENEM', nome: 'ENEM', categoria: 'selecao', cor: '#c678dd' },
 ];
 
