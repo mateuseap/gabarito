@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       '@originlabsbr/halora':
-        specifier: https://github.com/originlabsbr/halora/releases/download/v0.2.0/originlabsbr-halora-0.2.0.tgz
-        version: https://github.com/originlabsbr/halora/releases/download/v0.2.0/originlabsbr-halora-0.2.0.tgz
+        specifier: https://github.com/originlabsbr/halora/releases/download/v0.2.1/originlabsbr-halora-0.2.1.tgz
+        version: https://github.com/originlabsbr/halora/releases/download/v0.2.1/originlabsbr-halora-0.2.1.tgz
     devDependencies:
       vite:
         specifier: ^6.0.0
@@ -318,9 +318,9 @@ packages:
   '@jridgewell/sourcemap-codec@1.6.0':
     resolution: {integrity: sha512-T7jf+5zgsZHwNJ4lvQ7/aezbyk0nNX+zJVWpmHA7VYsEx7a7qr5Rg5IbtJFqkgze5Y2sruq1RUY8Q837Od7iFw==}
 
-  '@originlabsbr/halora@https://github.com/originlabsbr/halora/releases/download/v0.2.0/originlabsbr-halora-0.2.0.tgz':
-    resolution: {tarball: https://github.com/originlabsbr/halora/releases/download/v0.2.0/originlabsbr-halora-0.2.0.tgz}
-    version: 0.2.0
+  '@originlabsbr/halora@https://github.com/originlabsbr/halora/releases/download/v0.2.1/originlabsbr-halora-0.2.1.tgz':
+    resolution: {tarball: https://github.com/originlabsbr/halora/releases/download/v0.2.1/originlabsbr-halora-0.2.1.tgz}
+    version: 0.2.1
     engines: {node: '>=20'}
     hasBin: true
 
@@ -878,7 +878,7 @@ snapshots:
 
   '@jridgewell/sourcemap-codec@1.6.0': {}
 
-  '@originlabsbr/halora@https://github.com/originlabsbr/halora/releases/download/v0.2.0/originlabsbr-halora-0.2.0.tgz': {}
+  '@originlabsbr/halora@https://github.com/originlabsbr/halora/releases/download/v0.2.1/originlabsbr-halora-0.2.1.tgz': {}
 
   '@rollup/rollup-android-arm-eabi@4.68.7':
     optional: true
