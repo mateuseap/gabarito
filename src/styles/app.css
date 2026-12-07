@@ -459,9 +459,10 @@ html[data-motion="off"] .pausar .ico-pause { display: none; }
 .contador { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; margin-left: 4px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-size: 11px; font-weight: 700; vertical-align: 1px; }
 .acoes-topo { display: flex; gap: 8px; }
 .janela { position: relative; }
-.abrir-painel { position: absolute; right: 16px; top: 8px; z-index: 2; display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 14px; border-radius: 12px; font-size: 13px; text-decoration: none; color: var(--accent-text); background: var(--accent-wash); box-shadow: var(--shadow-glass); }
-.abrir-painel svg { width: 14px; height: 14px; }
-.abrir-painel:hover { background: color-mix(in srgb, var(--accent) 18%, transparent); }
+/* The call to open the full dashboard sits under the preview window, never on top of its content. */
+.painel-cta { display: flex; align-items: center; justify-content: center; gap: 12px 20px; flex-wrap: wrap; margin-top: 24px; text-align: center; }
+.painel-cta .small { margin: 0; max-width: 46ch; color: var(--muted); text-wrap: balance; }
+.painel-cta .ha-button svg { width: 16px; height: 16px; }
 
 /* ---------- theme toggle, skip link, small additions ---------- */
 .icone-btn { display: inline-grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 999px; color: var(--text); background: var(--glass-layer); box-shadow: var(--shadow-glass); text-decoration: none; transition: background-color .14s var(--ease), scale .52s var(--ease); }
@@ -517,7 +518,6 @@ html { overflow-x: clip; }
   .abas-mobile { order: -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; padding: 4px 6px; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); overflow: visible; }
   .abas-mobile button { min-height: 44px; height: auto; padding: 0 2px; text-align: center; }
   .abas-mobile button:not([aria-selected="true"]):hover { color: var(--text); }
-  .abrir-painel { top: 0; right: 8px; height: 44px; padding: 0 14px; font-size: 14px; }
   .app .pp-main > .card:not(.full):nth-child(odd):has(+ .card.full) { grid-column: 1 / -1; }
   .linha-painel { grid-template-columns: auto minmax(0, 1fr) auto auto; gap: 12px; min-height: 56px; }
   .lista-painel .linha-painel:not(:has(.selo-prova)) { grid-template-columns: minmax(0, 1fr) auto auto; }
@@ -617,6 +617,19 @@ html { overflow-x: clip; }
   .app .filtro { gap: 8px; flex-wrap: wrap; justify-content: flex-start; }
   .pc-acoes .ha-button { height: 48px; }
   .fim-cta .ha-button { width: 100%; max-width: 360px; }
+}
+/* Phones: the closing mascot was a small drawing mostly below the page end. Make it as present as on desktop:
+   wider than the screen, about 80% of it visible above the fold line, with a little less empty space. */
+@media (max-width: 767px) {
+  .fim-cta { padding-bottom: clamp(280px, 78vw, 400px); }
+  .fim-cta .contorno { width: 128vw; max-width: none; bottom: -12vw; opacity: .6; }
+  .fim-cta .contorno * { stroke-width: 2.2; }
+  .fim-cta .contorno { -webkit-mask-image: linear-gradient(#000 55%, transparent); mask-image: linear-gradient(#000 55%, transparent); }
+}
+/* Phones: the open-dashboard call stacks under the preview with a full-width button. */
+@media (max-width: 480px) {
+  .painel-cta { flex-direction: column; gap: 12px; }
+  .painel-cta .ha-button { width: 100%; max-width: 360px; }
 }
 @media (max-width: 400px) {
   .display { font-size: clamp(34px, 11vw, 42px); }

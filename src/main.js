@@ -213,9 +213,10 @@ function painel(inicial = 'progresso', pagina = false) {
           <div class="it plano">${I.pessoa}${st ? 'Salvo neste aparelho' : 'Grátis, sem conta'}</div></aside>
         <div class="pp-main" id="painelMain" role="tabpanel" aria-labelledby="aba-${inicial}">${abaPainel(inicial)}</div>
       </div>
-      ${pagina ? '' : `<a class="abrir-painel" href="#/painel/${inicial}">Abrir meu painel ${I.seta}</a>`}
       <div class="abas-mobile" role="tablist" aria-label="Painel">${ABAS.map(([id, nome]) => `<button role="tab" aria-selected="${id === inicial}" data-aba="${id}">${nome}</button>`).join('')}</div>
-    </div></section>`;
+    </div>
+    ${pagina ? '' : `<div class="painel-cta"><p class="small">${st ? 'Seu progresso, histórico e o que revisar, num só lugar.' : 'Isto é um exemplo. Com o primeiro simulado, o painel mostra o seu progresso.'}</p><a class="ha-button ha-button--secondary" href="#/painel/${inicial}">Abrir meu painel ${I.seta}</a></div>`}
+  </section>`;
 }
 function ligarPainel(pagina = false) {
   const main = document.getElementById('painelMain'); if (!main) return;
