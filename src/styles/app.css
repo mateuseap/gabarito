@@ -531,7 +531,8 @@ html { overflow-x: clip; }
   .ha-button--sm { min-height: 44px; }
   .topo .barra { height: 64px; padding: 0 16px; }
   .topo.rolou { padding: 8px 8px 0; }
-  .topo.rolou .barra { height: 52px; padding: 0 4px 0 12px; }
+  /* Concentric insets: the 44px actions sit 8px from the top, bottom, and right of the 60px pill (as in Halora 0.3.1+). */
+  .topo.rolou .barra { height: 60px; padding: 0 8px 0 14px; }
   .icone-btn, .prova-top .tema-toggle { width: 44px; height: 44px; }
   .topo .ha-button--sm { min-height: 44px; height: 44px; }
   .sec-head { gap: 12px; }
