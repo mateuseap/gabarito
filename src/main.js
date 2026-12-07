@@ -1,53 +1,49 @@
+import '@originlabsbr/halora/tokens.css';
+import '@originlabsbr/halora/base.css';
+import '@originlabsbr/halora/components/button.css';
+import '@originlabsbr/halora/components/reveal.css';
+import './styles/brand.css';
 import './styles/app.css';
+import { initTheme } from '@originlabsbr/halora/theme';
+import { startReveal } from '@originlabsbr/halora/reveal';
+import { initHeader } from '@originlabsbr/halora/header';
+import { initMotionSwitch } from '@originlabsbr/halora/motion';
 import { CATEGORIAS, EM_BREVE, PROVAS, provaDoSimulado, simulados, totalQuestoes } from './data/catalogo.js';
 import { corrigir, formatarTempo, montarTentativa } from './motor.js';
 import { acaoPrincipal, resumoSimulados } from './progresso.js';
 import { parseRota, precisaRedesenhar } from './rota.js';
-import { revelar, revelarTudo } from './reveal.js';
 
 // Progress lives in the student's browser only: no account, no server.
 const CHAVE = 'gabarito:v1';
 const ler = () => { try { return JSON.parse(localStorage.getItem(CHAVE)) || { tentativas: [], emAndamento: null }; } catch { return { tentativas: [], emAndamento: null }; } };
 const gravar = (d) => { try { localStorage.setItem(CHAVE, JSON.stringify(d)); } catch { /* private mode: the attempt still works, it just is not saved */ } };
 
-// Theme contract: data-theme on <html>; stored choice, then the OS preference, then light.
-// The inline script in index.html sets it before first paint; this keeps it in sync afterwards.
+// Theme: Halora's initTheme owns data-theme, the stored choice (key gabarito-theme), the OS fallback and the toggles.
+// The inline script in index.html sets data-theme before first paint.
 const TEMA_CHAVE = 'gabarito-theme';
 const COR_TEMA = { dark: '#060608', light: '#f4f6f1' };
 const temaAtual = () => (document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
 const rotuloTema = () => (temaAtual() === 'dark' ? 'Mudar para o tema claro' : 'Mudar para o tema escuro');
-function aplicarTema(t, escolhido) {
-  document.documentElement.dataset.theme = t;
-  if (escolhido) {
-    try { localStorage.setItem(TEMA_CHAVE, t); } catch { /* private mode: the choice lasts for this visit only */ }
-    // an explicit choice can differ from the OS, so both theme-color tags follow it
-    document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', COR_TEMA[t]));
-  }
-  document.querySelectorAll('[data-tema-toggle]').forEach((b) => b.setAttribute('aria-label', rotuloTema()));
-}
 const guardado = () => { try { return localStorage.getItem(TEMA_CHAVE); } catch { return null; } };
-matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', (e) => { if (guardado() !== 'light' && guardado() !== 'dark') aplicarTema(e.matches ? 'dark' : 'light', false); });
-// one delegated listener serves every screen's toggle, pause button and skip link
+initTheme({
+  storageKey: TEMA_CHAVE,
+  labels: { toLight: 'Mudar para o tema claro', toDark: 'Mudar para o tema escuro' },
+  // an explicit choice can differ from the OS, so both theme-color tags follow it
+  onChange: (t) => { if (guardado()) document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', COR_TEMA[t])); },
+});
+// Halora's pause switch toggles data-motion and aria-pressed; the Portuguese label swaps in CSS
+initMotionSwitch();
+// one delegated listener serves every screen's skip link and hash links
 document.addEventListener('click', (e) => {
   // leaving a place by a link: remember where it was before the browser scrolls to the target
   if (e.target.closest('a[href^="#"]')) { salvarPosicao(); congelar(); }
-  const tg = e.target.closest('[data-tema-toggle]');
-  if (tg) { aplicarTema(temaAtual() === 'dark' ? 'light' : 'dark', true); return; }
-  const ps = e.target.closest('[data-pausar]');
-  if (ps) {
-    const off = document.documentElement.dataset.motion !== 'off';
-    if (off) document.documentElement.dataset.motion = 'off'; else delete document.documentElement.dataset.motion;
-    if (off) revelarTudo();
-    document.querySelectorAll('[data-pausar]').forEach((b) => { b.setAttribute('aria-pressed', String(off)); b.querySelector('.txt-p').textContent = off ? 'Retomar animações' : 'Pausar animações'; });
-    return;
-  }
   const pu = e.target.closest('[data-pular]');
   if (pu) { e.preventDefault(); const m = document.getElementById('conteudo'); if (m) { m.tabIndex = -1; m.focus(); m.scrollIntoView(); } }
 });
 
 const app = document.getElementById('app');
 // a polite live region that outlives every re-render, for announcements to screen readers
-const anuncio = Object.assign(document.createElement('p'), { className: 'sr', id: 'anuncio' });
+const anuncio = Object.assign(document.createElement('p'), { className: 'ha-visually-hidden', id: 'anuncio' });
 anuncio.setAttribute('aria-live', 'polite'); anuncio.setAttribute('role', 'status');
 document.body.append(anuncio);
 const anunciar = (msg) => { anuncio.textContent = ''; setTimeout(() => { anuncio.textContent = msg; }, 50); };
@@ -64,8 +60,8 @@ addEventListener('keydown', (e) => {
 });
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const LETRAS = 'ABCDE';
-const botaoTema = () => `<button type="button" class="icone-btn tema-toggle" data-tema-toggle aria-label="${rotuloTema()}">${I.lua}${I.sol}</button>`;
-const botaoPausar = () => `<button type="button" class="btn btn-glass btn-sm pausar" data-pausar aria-pressed="${document.documentElement.dataset.motion === 'off'}">${I.pausa}<span class="txt-p">${document.documentElement.dataset.motion === 'off' ? 'Retomar animações' : 'Pausar animações'}</span></button>`;
+const botaoTema = () => `<button type="button" class="icone-btn tema-toggle" data-ha-theme-toggle aria-label="${rotuloTema()}">${I.lua}${I.sol}</button>`;
+const botaoPausar = () => `<button type="button" class="ha-button ha-button--secondary ha-button--sm pausar" data-ha-motion-toggle aria-pressed="${document.documentElement.dataset.motion === 'off'}">${I.pausa}<span class="txt-p">Pausar animações</span><span class="txt-r">Retomar animações</span></button>`;
 let limpar = [];
 const aoSair = (fn) => limpar.push(fn);
 
@@ -102,20 +98,16 @@ const MASCOTE = `<svg class="mascote" viewBox="0 0 120 120" aria-hidden="true">
     <path d="M44 70c5 6 27 6 32 0" fill="none" stroke="#101508" stroke-width="5" stroke-linecap="round"/></g></svg>`;
 
 // ---------------- shared bits ----------------
-function cabecalho(acao = `<a class="btn btn-acc btn-sm" href="#catalogo">Ver simulados</a>`, links = true) {
+function cabecalho(acao = `<a class="ha-button ha-button--primary ha-button--sm" href="#catalogo">Ver simulados</a>`, links = true) {
   const feitos = ler().tentativas.length;
   return `<a class="pular" href="#conteudo" data-pular>Pular para o conteúdo</a><header class="topo" id="topo"><div class="barra">
     <a class="marca" href="#/">${I.marca}Gabarito</a>
     ${links ? `<nav aria-label="Principal"><a href="#/painel">Meu painel${feitos ? ` <span class="contador" aria-label="${feitos} ${feitos === 1 ? 'simulado feito' : 'simulados feitos'}">${feitos}</span>` : ''}</a><a href="#catalogo">Simulados</a><a href="#recursos">Recursos</a><a href="#perguntas">Perguntas</a></nav>` : ''}
     <div class="acoes-cab">${links ? `<a class="icone-btn painel-ico" href="#/painel" aria-label="Meu painel">${I.stats}</a>` : ''}${botaoTema()}${acao}</div></div></header>`;
 }
-function ligarTopo() {
-  const topo = document.getElementById('topo'); if (!topo) return;
-  const f = () => topo.classList.toggle('rolou', scrollY > 24);
-  addEventListener('scroll', f, { passive: true }); f();
-  aoSair(() => removeEventListener('scroll', f));
-}
-function ligarReveal() { aoSair(revelar()); }
+// header pill and reveal: Halora behaviors, torn down with the view (the class names stay local)
+function ligarTopo() { aoSair(initHeader({ selector: '.topo', className: 'rolou' })); }
+function ligarReveal() { aoSair(startReveal({ selector: '.ha-reveal', observeMutations: false })); }
 function estatisticas() {
   const { tentativas } = ler();
   if (!tentativas.length) return null;
@@ -185,7 +177,7 @@ function abaPainel(aba) {
         <span class="nome"><b>${esc(l.p.nome)}</b><span>${esc(l.titulo)} · ${l.quando}</span></span>
         <span class="barra-mini"><i style="width:${Math.round(l.pct * 100)}%"></i></span>
         <span class="nota-mini">${esc(l.nota)}</span>${l.href ? `<span class="ir">${I.seta}</span>` : ''}</${l.href ? 'a' : 'div'}>`).join('')}</div>
-      ${st ? '' : `<div class="card full vazio"><span>Faça um simulado e ele entra no histórico, com a correção a um clique.</span><a class="btn btn-acc btn-sm" href="#catalogo">Escolher uma prova</a></div>`}`;
+      ${st ? '' : `<div class="card full vazio"><span>Faça um simulado e ele entra no histórico, com a correção a um clique.</span><a class="ha-button ha-button--primary ha-button--sm" href="#catalogo">Escolher uma prova</a></div>`}`;
   }
   if (aba === 'conteudo') {
     return `<div class="filtro"><span class="pill">${PROVAS.length} provas · ${totalQuestoes()} questões</span></div>
@@ -193,7 +185,7 @@ function abaPainel(aba) {
         const tops = new Map();
         p.disciplinas.forEach((d) => d.blocos.flat().forEach((q) => tops.set(q.topico, (tops.get(q.topico) || 0) + 1)));
         const ord = [...tops.entries()].sort((a, b) => b[1] - a[1]);
-        return `<div class="card full"><div class="cab-conteudo"><span class="selo-prova mini" style="--cor:${p.cor}">${esc(p.sigla)}</span><b>${esc(p.nome)}</b><span class="small">${simulados(p).length} simulados · ${tops.size} assuntos</span><a class="btn btn-glass btn-sm" href="#/simulado/${simulados(p)[0].id}">Começar</a></div>
+        return `<div class="card full"><div class="cab-conteudo"><span class="selo-prova mini" style="--cor:${p.cor}">${esc(p.sigla)}</span><b>${esc(p.nome)}</b><span class="small">${simulados(p).length} simulados · ${tops.size} assuntos</span><a class="ha-button ha-button--secondary ha-button--sm" href="#/simulado/${simulados(p)[0].id}">Começar</a></div>
           <div class="chips">${ord.slice(0, 18).map(([t, n]) => `<span>${esc(t)} <b>${n}</b></span>`).join('')}${ord.length > 18 ? `<span>+${ord.length - 18}</span>` : ''}</div></div>`;
       }).join('')}`;
   }
@@ -211,7 +203,7 @@ function abaPainel(aba) {
 
 function painel(inicial = 'progresso', pagina = false) {
   const st = estatisticas();
-  return `<section class="janela-sec page ${pagina ? 'janela-pagina' : 'rv'}" id="painel" aria-label="${st ? 'Seu painel' : 'Painel de exemplo'}">
+  return `<section class="janela-sec page ${pagina ? 'janela-pagina' : 'ha-reveal'}" id="painel" aria-label="${st ? 'Seu painel' : 'Painel de exemplo'}">
     <div class="janela"><div class="luzes"><i></i><i></i><i></i></div>
       <div class="app">
         <aside><div class="marca">${I.marca}Gabarito</div>
@@ -263,8 +255,8 @@ function landing() {
     <h1 class="display">Você treina.<br><span class="dim">A prova fica fácil.</span></h1>
     <p class="lede">Simulados no formato exato de cada prova, com cronômetro, correção na hora e a explicação de cada questão. De seleções escolares a certificações de TI.</p>
     <div class="acoes">
-      <a class="btn btn-acc" href="${continuar ? `#/simulado/${emAndamento.simuladoId}` : '#catalogo'}">${continuar ? 'Continuar simulado' : 'Escolher uma prova'}</a>
-      <a class="btn btn-glass" href="#/simulado/${prim.id}">Fazer um simulado agora</a>
+      <a class="ha-button ha-button--primary" href="${continuar ? `#/simulado/${emAndamento.simuladoId}` : '#catalogo'}">${continuar ? 'Continuar simulado' : 'Escolher uma prova'}</a>
+      <a class="ha-button ha-button--secondary" href="#/simulado/${prim.id}">Fazer um simulado agora</a>
     </div>
     <p class="small">Grátis, sem cadastro, ${totalQuestoes()} questões inéditas.</p>
     <a class="rolar" href="#catalogo">Role para ver as provas${I.baixo}</a>
@@ -274,26 +266,26 @@ function landing() {
   ${painel()}
 
   <section class="sec" aria-labelledby="t-marcas">
-    <div class="page sec-head center rv"><h2 class="h2-sm" id="t-marcas">Do ensino técnico à nuvem</h2><p class="lede">Cada prova tem o formato real: número de questões, alternativas, tempo e regra de aprovação.</p></div>
-    <div class="page"><div class="marquee rv" data-d="1"><div class="trilho"><ul>${lista}</ul><ul aria-hidden="true">${lista}</ul></div></div><div class="faixa-ctl">${botaoPausar()}</div></div>
+    <div class="page sec-head center ha-reveal"><h2 class="h2-sm" id="t-marcas">Do ensino técnico à nuvem</h2><p class="lede">Cada prova tem o formato real: número de questões, alternativas, tempo e regra de aprovação.</p></div>
+    <div class="page"><div class="marquee ha-reveal" data-d="1"><div class="trilho"><ul>${lista}</ul><ul aria-hidden="true">${lista}</ul></div></div><div class="faixa-ctl">${botaoPausar()}</div></div>
   </section>
 
   <section class="sec" id="catalogo" aria-labelledby="t-cat">
     <div class="page">
-      <div class="sec-head rv"><span class="eyebrow">Simulados</span><h2 class="h2" id="t-cat">Escolha a sua prova.</h2>
+      <div class="sec-head ha-reveal"><span class="eyebrow">Simulados</span><h2 class="h2" id="t-cat">Escolha a sua prova.</h2>
         <p class="lede">Cada simulado é uma prova completa. As alternativas mudam de ordem a cada tentativa, então refazer é treinar, não decorar.</p></div>
-      <div class="abas rv" data-d="1" role="group" aria-label="Filtrar por categoria">
+      <div class="abas ha-reveal" data-d="1" role="group" aria-label="Filtrar por categoria">
         ${[{ id: 'todas', nome: 'Todas' }, ...CATEGORIAS].map((c) => `<button type="button" aria-pressed="${c.id === filtroCat}" data-cat="${c.id}">${esc(c.nome)}</button>`).join('')}
       </div>
       <div class="provas" id="provas">${PROVAS.map((p, i) => cartaoProva(p, ler(), i)).join('')}</div>
-      <div class="breve-bloco rv" id="breve"><h3 class="breve-t">Em breve</h3>
+      <div class="breve-bloco ha-reveal" id="breve"><h3 class="breve-t">Em breve</h3>
         <ul class="breve">${EM_BREVE.map((b) => `<li data-cat="${b.categoria}"><span class="selo-prova" style="--cor:${b.cor}" aria-hidden="true">${esc(b.sigla)}</span><span class="breve-nome">${esc(b.nome)}<span class="small">${esc(CATEGORIAS.find((c) => c.id === b.categoria)?.nome || '')}</span></span></li>`).join('')}</ul></div>
     </div>
   </section>
 
   <section class="sec" id="recursos" aria-labelledby="t-rec">
-    <div class="page sec-head rv"><span class="eyebrow">Recursos</span><h2 class="h2" id="t-rec">Feito para treinar<br><span class="dim">do jeito que cai.</span></h2></div>
-    <div class="feats-wrap rv" data-d="1" role="region" aria-roledescription="carrossel" aria-label="Recursos">
+    <div class="page sec-head ha-reveal"><span class="eyebrow">Recursos</span><h2 class="h2" id="t-rec">Feito para treinar<br><span class="dim">do jeito que cai.</span></h2></div>
+    <div class="feats-wrap ha-reveal" data-d="1" role="region" aria-roledescription="carrossel" aria-label="Recursos">
       <button class="seta seta-esq" id="featsPrev" aria-label="Recurso anterior">${I.esq}</button>
       <button class="seta seta-dir" id="featsNext" aria-label="Próximo recurso">${I.seta}</button>
       <ul class="feats" id="feats" tabindex="0" aria-label="Recursos do Gabarito. Use as setas para a esquerda e a direita para navegar.">
@@ -322,13 +314,13 @@ function landing() {
 
   <section class="sec" id="como" aria-labelledby="t-como">
     <div class="page">
-      <div class="sec-head rv"><span class="eyebrow">Como funciona</span><h2 class="h2" id="t-como">Três passos.<br><span class="dim">Nenhum cadastro.</span></h2></div>
+      <div class="sec-head ha-reveal"><span class="eyebrow">Como funciona</span><h2 class="h2" id="t-como">Três passos.<br><span class="dim">Nenhum cadastro.</span></h2></div>
       <div class="passos">
         ${[['1', 'Escolha a prova', 'Seleção escolar ou certificação. Cada uma com o formato oficial e a fonte citada.'], ['2', 'Faça no tempo real', 'O cronômetro começa ao abrir e não pausa. Responda, pule, volte, entregue.'], ['3', 'Aprenda com o erro', 'Nota, assuntos para revisar e a explicação de cada questão. Depois, refaça.']]
-          .map(([n, t, p], i) => `<div class="passo rv" data-d="${i}"><span class="num">Passo ${n}</span><h3>${t}</h3><p>${p}</p></div>`).join('')}
+          .map(([n, t, p], i) => `<div class="passo ha-reveal" data-d="${i}"><span class="num">Passo ${n}</span><h3>${t}</h3><p>${p}</p></div>`).join('')}
       </div>
       ${PROVAS.map((p) => `
-      <div class="detalhe rv" id="prova-${p.id}">
+      <div class="detalhe ha-reveal" id="prova-${p.id}">
         <div class="sec-head"><span class="eyebrow">${esc(p.curto)}</span><h3 class="h2" style="font-size:28px">${esc(p.nome)}</h3><p class="lede">${esc(p.descricao)}</p>
           <p class="small">Fonte: <a href="${p.fonte.url}" target="_blank" rel="noopener">${esc(p.fonte.nome)}</a></p></div>
         <div><ul class="regras">${p.regras.map((r) => `<li>${I.check}<span>${esc(r)}</span></li>`).join('')}</ul>
@@ -339,9 +331,9 @@ function landing() {
 
   <section class="sec" id="perguntas" aria-labelledby="t-faq">
     <div class="page faq">
-      <div class="lado rv"><h2 class="h2" id="t-faq">Perguntas.</h2><p class="lede">Não achou a sua? O código é aberto: abra uma issue no GitHub.</p>
-        <div><a class="btn btn-glass btn-sm" href="https://github.com/mateuseap/gabarito/issues" target="_blank" rel="noopener">Falar com a gente ${I.seta}</a></div></div>
-      <div class="rv" data-d="1">${[
+      <div class="lado ha-reveal"><h2 class="h2" id="t-faq">Perguntas.</h2><p class="lede">Não achou a sua? O código é aberto: abra uma issue no GitHub.</p>
+        <div><a class="ha-button ha-button--secondary ha-button--sm" href="https://github.com/mateuseap/gabarito/issues" target="_blank" rel="noopener">Falar com a gente ${I.seta}</a></div></div>
+      <div class="ha-reveal" data-d="1">${[
         ['As questões são das provas reais?', 'Não. São inéditas, escritas a partir do conteúdo oficial (edital ou guia da certificação), no mesmo formato. Provas reais normalmente não são divulgadas.'],
         ['Preciso criar conta?', 'Não. É só abrir e fazer. O progresso fica salvo no navegador deste aparelho. Se você limpar os dados do navegador, o histórico some.'],
         ['O simulado da AWS é igual à prova?', 'Na proporção de domínios e no ritmo, sim: 20 questões em 28 minutos, o mesmo tempo por questão da prova de 65 em 90 minutos. A nota de 100 a 1000 é uma estimativa; a AWS usa um modelo de pontuação próprio.'],
@@ -353,14 +345,14 @@ function landing() {
   </section>
 
   <section class="fim-cta" aria-labelledby="t-fim">
-    <div class="page rv"><h2 class="h2" id="t-fim">Pare de ler.<br><span class="dim">Comece a treinar.</span></h2>
-      <a class="btn btn-acc" href="#catalogo">Escolher uma prova</a><p class="small">Grátis, sem cadastro.</p></div>
+    <div class="page ha-reveal"><h2 class="h2" id="t-fim">Pare de ler.<br><span class="dim">Comece a treinar.</span></h2>
+      <a class="ha-button ha-button--primary" href="#catalogo">Escolher uma prova</a><p class="small">Grátis, sem cadastro.</p></div>
     <svg class="contorno" viewBox="0 0 1000 560" aria-hidden="true"><rect x="250" y="40" width="500" height="560" rx="150"/><ellipse cx="400" cy="300" rx="62" ry="84"/><ellipse cx="600" cy="300" rx="62" ry="84"/><path d="M380 470c60 60 180 60 240 0"/></svg>
   </section>
   </main>
 
   <footer><div class="page cols">
-    <div><a class="marca" href="#/">${I.marca}Gabarito</a><p style="margin-top:12px">Simulados inéditos. Sem vínculo com a SEE-PE, a AWS, a Microsoft ou outras bancas.</p></div>
+    <div><a class="marca" href="#/">${I.marca}Gabarito</a><p style="margin-top:12px">Simulados inéditos. Sem vínculo com a SEE-PE, a AWS, a Microsoft ou outras bancas.</p><a href="https://designsystem.lab.mateuseap.com" target="_blank" rel="noopener">Feito com Halora</a></div>
     <div><h2 class="rodape-t">Provas</h2>${PROVAS.map((p) => `<a href="#catalogo">${esc(p.nome)}</a>`).join('')}</div>
     <div><h2 class="rodape-t">Produto</h2><a href="#recursos">Recursos</a><a href="#como">Como funciona</a><a href="#perguntas">Perguntas</a></div>
     <div><h2 class="rodape-t">Projeto</h2><a href="https://github.com/mateuseap/gabarito" target="_blank" rel="noopener">GitHub</a><a href="https://github.com/mateuseap/gabarito/issues" target="_blank" rel="noopener">Sugerir uma prova</a><a href="https://github.com/mateuseap/gabarito/blob/main/LICENSE" target="_blank" rel="noopener">Licença MIT</a></div>
@@ -384,14 +376,14 @@ function cartaoProva(p, { tentativas, emAndamento }, i) {
     return `<li><a class="sim-n${x.feito ? ' feito' : ''}${x.emAndamento ? ' andamento' : ''}" href="#/simulado/${x.id}" aria-label="${esc(x.titulo)}, ${estado}" title="${esc(x.titulo)}: ${estado}">
       <span class="num" aria-hidden="true">${x.numero}</span><span class="nt" aria-hidden="true">${x.feito ? esc(x.nota.valor + (x.nota.max.length <= 3 ? x.nota.max : '')) : x.emAndamento ? '···' : ''}</span>${x.feito ? `<span class="ok" aria-hidden="true">${I.check}</span>` : ''}</a></li>`;
   };
-  return `<article class="prova-card rv" data-d="${i % 3}" data-cat="${p.categoria}" style="--cor:${p.cor}" aria-labelledby="pc-${p.id}">
+  return `<article class="prova-card ha-reveal" data-d="${i % 3}" data-cat="${p.categoria}" style="--cor:${p.cor}" aria-labelledby="pc-${p.id}">
     <div class="pc-cab"><span class="selo-prova" aria-hidden="true">${esc(p.sigla)}</span><div class="pc-nome"><span class="pc-cat">${esc(cat?.nome || '')}</span><h3 id="pc-${p.id}">${esc(p.nome)}</h3><span class="sub">${esc(p.curto)} · ${p.idioma === 'en' ? 'questões em inglês' : 'em português'}</span></div></div>
     <p class="pc-resumo">${esc(p.resumo)}</p>
     <dl class="fatos">${fato(f.questoes, 'questões')}${fato(f.minutos, 'minutos')}${fato(f.alternativas, 'alternativas')}${fato(r.total, 'simulados')}</dl>
     <div class="sim-bloco"><div class="sim-cab"><h4 id="sims-${p.id}">Simulados</h4><span class="sim-prog">${r.feitos} de ${r.total} feitos</span></div>
       <ol class="sim-grade" aria-labelledby="sims-${p.id}">${r.itens.map(tile).join('')}</ol>
       <div class="sim-barra" aria-hidden="true"><i style="width:${r.total ? Math.round((r.feitos / r.total) * 100) : 0}%"></i></div></div>
-    <div class="pc-acoes"><a class="btn btn-acc" href="#/simulado/${acao.alvo.id}">${esc(acao.rotulo)}${I.seta}</a>
+    <div class="pc-acoes"><a class="ha-button ha-button--primary" href="#/simulado/${acao.alvo.id}">${esc(acao.rotulo)}${I.seta}</a>
       <p class="pc-links"><a href="#prova-${p.id}">Regras e formato</a><a href="${p.fonte.url}" target="_blank" rel="noopener" aria-label="Fonte oficial de ${esc(p.nome)} (abre em nova aba)">Fonte oficial<span aria-hidden="true"> ↗</span></a></p></div>
   </article>`;
 }
@@ -480,7 +472,7 @@ function telaSimulado(simuladoId) {
       <span class="eyebrow">${esc(prova.nome)}</span><h1 id="mt">${esc(sim.titulo)}</h1>
       <p>${prova.formato.questoes} questões, ${prova.formato.minutos} minutos. O cronômetro começa quando você clicar em começar e não pausa. No fim do tempo, a prova é entregue sozinha.${prova.idioma === 'en' ? ' As questões são em inglês, como na prova real.' : ''}</p>
       ${outro ? `<p class="small">Você tem outro simulado em andamento (${esc(outro.nome)}). Começar este descarta aquele.</p>` : ''}
-      <div class="acoes"><a class="btn btn-glass btn-sm" href="#/" data-fechar>Voltar</a><button class="btn btn-acc btn-sm" id="comecar">Começar agora</button></div></div></div>`;
+      <div class="acoes"><a class="ha-button ha-button--secondary ha-button--sm" href="#/" data-fechar>Voltar</a><button class="ha-button ha-button--primary ha-button--sm" id="comecar">Começar agora</button></div></div></div>`;
     document.title = `${sim.titulo} · ${prova.nome} | Gabarito`;
     document.getElementById('comecar').onclick = () => { const d = ler(); d.emAndamento = montarTentativa(sim, (Math.random() * 2 ** 31) | 0); gravar(d); rota(); };
     document.getElementById('comecar').focus();
@@ -508,7 +500,7 @@ function telaSimulado(simuladoId) {
         <a class="marca" href="#/" aria-label="Sair para o início">${I.marca}</a>
         <div class="t"><h1 class="tit">${esc(prova.curto)} · ${esc(sim.titulo)}</h1><span aria-live="polite">${resp} de ${t.questoes.length} respondidas</span></div>
         <span class="timer" id="timer" role="timer" aria-label="Tempo restante">${I.relogio}<span>--:--</span></span>
-        ${botaoTema()}<button class="btn btn-acc btn-sm" id="entregar">Entregar</button></div>
+        ${botaoTema()}<button class="ha-button ha-button--primary ha-button--sm" id="entregar">Entregar</button></div>
         <div class="progresso" aria-hidden="true"><i style="width:${(resp / t.questoes.length) * 100}%"></i></div></header>
       <main class="prova-corpo" id="conteudo">
         <div class="questao">
@@ -523,7 +515,7 @@ function telaSimulado(simuladoId) {
           <div class="grade">${t.questoes.map((x, i) => `<button class="${t.respostas[i] !== undefined ? 'feita' : ''} ${i === atual ? 'atual' : ''}" data-i="${i}" ${i === atual ? 'aria-current="step"' : ''} aria-label="Questão ${i + 1}${t.respostas[i] !== undefined ? ', respondida' : ''}">${i + 1}</button>`).join('')}</div>
           <span class="legenda">${esc(blocos)}</span></nav>
       </main>
-      <nav class="prova-pe" aria-label="Anterior e próxima"><button class="btn btn-glass btn-sm" id="ant" ${atual === 0 ? 'disabled' : ''}>← Anterior</button><span class="small">Teclas: setas para navegar, ${LETRAS.slice(0, prova.formato.alternativas).split('').join(', ')} para marcar</span><button class="btn btn-glass btn-sm" id="prox" ${atual === t.questoes.length - 1 ? 'disabled' : ''}>Próxima →</button></nav>
+      <nav class="prova-pe" aria-label="Anterior e próxima"><button class="ha-button ha-button--secondary ha-button--sm" id="ant" ${atual === 0 ? 'disabled' : ''}>← Anterior</button><span class="small">Teclas: setas para navegar, ${LETRAS.slice(0, prova.formato.alternativas).split('').join(', ')} para marcar</span><button class="ha-button ha-button--secondary ha-button--sm" id="prox" ${atual === t.questoes.length - 1 ? 'disabled' : ''}>Próxima →</button></nav>
     </div>`;
     const g = app.querySelector('.grade'), at = g?.querySelector('.atual');
     if (g && at && g.scrollWidth > g.clientWidth) g.scrollLeft = at.offsetLeft - g.clientWidth / 2 + at.offsetWidth / 2;
@@ -565,7 +557,7 @@ function telaSimulado(simuladoId) {
     const falta = t.questoes.length - Object.keys(t.respostas).length;
     const m = document.createElement('div'); m.className = 'modal'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true');
     m.setAttribute('aria-labelledby', 'mt');
-    m.innerHTML = `<div><h2 id="mt">Entregar a prova?</h2><p>${falta ? `Você tem ${falta} ${falta === 1 ? 'questão' : 'questões'} sem resposta. Em branco vale zero.` : 'Todas as questões estão respondidas.'}</p><div class="acoes"><button class="btn btn-glass btn-sm" id="nao" data-fechar>Continuar</button><button class="btn btn-acc btn-sm" id="sim">Entregar</button></div></div>`;
+    m.innerHTML = `<div><h2 id="mt">Entregar a prova?</h2><p>${falta ? `Você tem ${falta} ${falta === 1 ? 'questão' : 'questões'} sem resposta. Em branco vale zero.` : 'Todas as questões estão respondidas.'}</p><div class="acoes"><button class="ha-button ha-button--secondary ha-button--sm" id="nao" data-fechar>Continuar</button><button class="ha-button ha-button--primary ha-button--sm" id="sim">Entregar</button></div></div>`;
     document.body.append(m);
     m.querySelector('#nao').onclick = () => { m.remove(); document.getElementById('entregar')?.focus(); };
     m.querySelector('#sim').onclick = () => { m.remove(); entregar(false); };
@@ -597,20 +589,20 @@ function telaResultado(id, revisao) {
   const prox = simulados(prova)[sim.numero];
   document.title = `Resultado: ${sim.titulo} · ${prova.nome} | Gabarito`;
   app.innerHTML = `<div class="page-light"></div>
-  ${cabecalho('<span class="acoes-topo"><a class="btn btn-glass btn-sm" href="#/painel">Meu painel</a><a class="btn btn-glass btn-sm" href="#/">Início</a></span>', false)}
+  ${cabecalho('<span class="acoes-topo"><a class="ha-button ha-button--secondary ha-button--sm" href="#/painel">Meu painel</a><a class="ha-button ha-button--secondary ha-button--sm" href="#/">Início</a></span>', false)}
   <main class="resultado" id="conteudo">
-    <div class="nota rv"><h1 class="eyebrow">${esc(prova.nome)} · ${esc(sim.titulo)}${feito.acabouTempo ? ' · o tempo acabou' : ''}</h1>
+    <div class="nota ha-reveal"><h1 class="eyebrow">${esc(prova.nome)} · ${esc(sim.titulo)}${feito.acabouTempo ? ' · o tempo acabou' : ''}</h1>
       <div class="v" aria-label="Nota: ${esc(r.nota.valor)} ${esc(r.nota.max.replace('/', 'de '))}">${esc(r.nota.valor)}<small>${esc(r.nota.max)}</small></div>
       <span class="selo ${r.avaliacao.status}" role="status">${esc(r.avaliacao.texto)}</span>
       ${antes ? `<p class="small" style="margin-top:12px">Na tentativa anterior: ${esc(antes.resultado.nota.valor)}${esc(antes.resultado.nota.max)}</p>` : ''}</div>
     <div class="res-grid">
-      ${r.porDisciplina.map((d, i) => `<div class="card rv" data-d="${i % 3}"><div class="k">${esc(d.nome)}</div><div class="v big">${d.acertos}<small style="font-size:18px;color:var(--muted)"> /${d.total}</small></div><div class="barras"><div class="t"><i style="--w:${(d.acertos / d.total) * 100}%"></i></div></div></div>`).join('')}
-      <div class="card rv"><div class="k">Tempo usado</div><div class="v big">${formatarTempo(feito.duracao)}</div><div class="small">${formatarTempo(feito.duracao / t.questoes.length)} por questão, em média</div></div>
-      <div class="card rv"><div class="k">Acertos</div><div class="v big">${r.acertos}<small style="font-size:18px;color:var(--muted)"> /${r.total}</small></div><div class="small">${esc(prova.dicaResultado)}</div></div>
+      ${r.porDisciplina.map((d, i) => `<div class="card ha-reveal" data-d="${i % 3}"><div class="k">${esc(d.nome)}</div><div class="v big">${d.acertos}<small style="font-size:18px;color:var(--muted)"> /${d.total}</small></div><div class="barras"><div class="t"><i style="--w:${(d.acertos / d.total) * 100}%"></i></div></div></div>`).join('')}
+      <div class="card ha-reveal"><div class="k">Tempo usado</div><div class="v big">${formatarTempo(feito.duracao)}</div><div class="small">${formatarTempo(feito.duracao / t.questoes.length)} por questão, em média</div></div>
+      <div class="card ha-reveal"><div class="k">Acertos</div><div class="v big">${r.acertos}<small style="font-size:18px;color:var(--muted)"> /${r.total}</small></div><div class="small">${esc(prova.dicaResultado)}</div></div>
     </div>
-    <div class="card revisar rv"><div class="k">${r.revisar.length ? 'O que revisar' : 'Nenhum assunto para revisar neste simulado'}</div>
+    <div class="card revisar ha-reveal"><div class="k">${r.revisar.length ? 'O que revisar' : 'Nenhum assunto para revisar neste simulado'}</div>
       <ul>${r.revisar.map((x) => `<li>${esc(x.topico)} <span>${x.certas}/${x.total} · ${esc(prova.disciplinas.find((d) => d.id === x.disciplina).curto)}</span></li>`).join('')}</ul></div>
-    <div class="res-acoes"><a class="btn btn-acc" href="#/revisao/${feito.id}">Ver a correção</a><a class="btn btn-glass" href="#/painel/revisar">O que revisar em todos os simulados</a><a class="btn btn-glass" href="#/simulado/${sim.id}">Refazer</a>${prox ? `<a class="btn btn-glass" href="#/simulado/${prox.id}">Próximo simulado</a>` : ''}</div>
+    <div class="res-acoes"><a class="ha-button ha-button--primary" href="#/revisao/${feito.id}">Ver a correção</a><a class="ha-button ha-button--secondary" href="#/painel/revisar">O que revisar em todos os simulados</a><a class="ha-button ha-button--secondary" href="#/simulado/${sim.id}">Refazer</a>${prox ? `<a class="ha-button ha-button--secondary" href="#/simulado/${prox.id}">Próximo simulado</a>` : ''}</div>
   </main>`;
   ligarTopo(); ligarReveal();
 }
@@ -624,7 +616,7 @@ function telaRevisao(prova, sim, t, feito, r) {
     app.innerHTML = `<div class="page-light"></div><div class="prova">
       <header><div class="prova-top"><a class="marca" href="#/" aria-label="Início">${I.marca}</a>
         <div class="t"><h1 class="tit">Correção · ${esc(sim.titulo)}</h1><span>${esc(r.nota.valor)}${esc(r.nota.max)} · ${r.acertos} de ${r.total} certas</span></div>
-        ${botaoTema()}<a class="btn btn-glass btn-sm" href="#/resultado/${feito.id}">Resumo</a></div></header>
+        ${botaoTema()}<a class="ha-button ha-button--secondary ha-button--sm" href="#/resultado/${feito.id}">Resumo</a></div></header>
       <main class="prova-corpo" id="conteudo">
         <div class="questao">
           <span class="disc">${esc(disc.nome)} <span>· questão ${atual + 1} · ${esc(q.topico)}</span></span>
@@ -637,7 +629,7 @@ function telaRevisao(prova, sim, t, feito, r) {
         <nav class="mapa" aria-label="Mapa de questões"><h2 class="mapa-t">Questões</h2>
           <div class="grade">${t.questoes.map((x, i) => `<button class="${t.respostas[i] === x.certa ? 'certa' : 'errada'} ${i === atual ? 'atual' : ''}" data-i="${i}" ${i === atual ? 'aria-current="step"' : ''} aria-label="Questão ${i + 1}, ${t.respostas[i] === x.certa ? 'certa' : 'errada'}">${i + 1}</button>`).join('')}</div></nav>
       </main>
-      <nav class="prova-pe" aria-label="Anterior e próxima"><button class="btn btn-glass btn-sm" id="ant" ${atual === 0 ? 'disabled' : ''}>← Anterior</button><span></span><button class="btn btn-glass btn-sm" id="prox" ${atual === t.questoes.length - 1 ? 'disabled' : ''}>Próxima →</button></nav>
+      <nav class="prova-pe" aria-label="Anterior e próxima"><button class="ha-button ha-button--secondary ha-button--sm" id="ant" ${atual === 0 ? 'disabled' : ''}>← Anterior</button><span></span><button class="ha-button ha-button--secondary ha-button--sm" id="prox" ${atual === t.questoes.length - 1 ? 'disabled' : ''}>Próxima →</button></nav>
     </div>`;
     const g = app.querySelector('.grade'), at = g?.querySelector('.atual');
     if (g && at && g.scrollWidth > g.clientWidth) g.scrollLeft = at.offsetLeft - g.clientWidth / 2 + at.offsetWidth / 2;
@@ -654,11 +646,11 @@ function telaPainel(aba) {
   const st = estatisticas();
   document.title = 'Meu painel | Gabarito';
   app.innerHTML = `<div class="page-light"></div>
-  ${cabecalho(`<span class="acoes-topo"><a class="btn btn-glass btn-sm" href="#/">Início</a><a class="btn btn-acc btn-sm" href="#catalogo">Fazer um simulado</a></span>`, false)}
+  ${cabecalho(`<span class="acoes-topo"><a class="ha-button ha-button--secondary ha-button--sm" href="#/">Início</a><a class="ha-button ha-button--primary ha-button--sm" href="#catalogo"><span class="so-largo">Fazer um simulado</span><span class="so-curto" aria-hidden="true">Simulado</span></a></span>`, false)}
   <main class="pagina-painel" id="conteudo">
     <div class="page sec-head"><span class="eyebrow">Meu painel</span><h1 class="h2">${st ? 'Seu progresso.' : 'Seu painel começa aqui.'}<br><span class="dim">${st ? `${st.feitos} ${st.feitos === 1 ? 'simulado feito, salvo' : 'simulados feitos, salvos'} neste aparelho.` : 'Faça um simulado e ele aparece aqui.'}</span></span></h1></div>
     ${painel(aba, true)}
-    ${st ? `<div class="page acoes-painel"><button class="btn btn-glass btn-sm" id="exportar">Baixar meu histórico</button><button class="btn btn-glass btn-sm perigo" id="zerar">Apagar meu histórico</button></div>` : ''}
+    ${st ? `<div class="page acoes-painel"><button class="ha-button ha-button--secondary ha-button--sm" id="exportar">Baixar meu histórico</button><button class="ha-button ha-button--secondary ha-button--sm perigo" id="zerar">Apagar meu histórico</button></div>` : ''}
   </main>`;
   ligarTopo(); ligarPainel(true);
   document.getElementById('exportar')?.addEventListener('click', () => {
@@ -669,7 +661,7 @@ function telaPainel(aba) {
   document.getElementById('zerar')?.addEventListener('click', () => {
     const m = document.createElement('div'); m.className = 'modal'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true');
     m.setAttribute('aria-labelledby', 'mt');
-    m.innerHTML = `<div><h2 id="mt">Apagar o histórico?</h2><p>Todas as notas, correções e o progresso deste aparelho serão apagados. Não dá para desfazer.</p><div class="acoes"><button class="btn btn-glass btn-sm" id="nao" data-fechar>Cancelar</button><button class="btn btn-acc btn-sm" id="sim">Apagar</button></div></div>`;
+    m.innerHTML = `<div><h2 id="mt">Apagar o histórico?</h2><p>Todas as notas, correções e o progresso deste aparelho serão apagados. Não dá para desfazer.</p><div class="acoes"><button class="ha-button ha-button--secondary ha-button--sm" id="nao" data-fechar>Cancelar</button><button class="ha-button ha-button--primary ha-button--sm" id="sim">Apagar</button></div></div>`;
     document.body.append(m);
     m.querySelector('#nao').onclick = () => { m.remove(); document.getElementById('zerar')?.focus(); };
     m.querySelector('#sim').onclick = () => { gravar({ tentativas: [], emAndamento: null }); m.remove(); history.replaceState(history.state, '', '#/painel'); rota(); };
