@@ -49,7 +49,7 @@
 
 /* Halora base owns the reset, body defaults and focus ring; these are the local differences. */
 * { margin: 0; }
-html { scroll-padding-top: 96px; scroll-padding-bottom: 24px; }
+html { scroll-padding-top: 92px; scroll-padding-bottom: 24px; } /* 68px pill (12px inset + 56px) plus 24px; 92px also on phones where the pill is 8 + 60 */
 body { font: 15px/1.6 var(--sans); }
 /* soft lights scattered over the page, like the reference's .page-light */
 .page-light { position: fixed; inset: 0; z-index: -1; pointer-events: none;
@@ -84,10 +84,10 @@ p, li { text-wrap: wrap; }
   -webkit-backdrop-filter: var(--glass-filter); backdrop-filter: var(--glass-filter); }
 .marca { display: flex; align-items: center; min-height: 40px; gap: 10px; font-weight: 600; font-size: 17px; letter-spacing: -.02em; text-decoration: none; color: var(--text-strong); }
 .marca svg { width: 28px; height: 28px; flex: none; }
-.topo nav { display: flex; gap: 28px; }
-.topo nav a { display: inline-flex; align-items: center; min-height: 40px; color: var(--muted); text-decoration: none; font-size: 15px; white-space: nowrap; transition: color .14s var(--ease); }
-.topo nav a:hover { color: var(--text-strong); }
-@media (max-width: 760px) { .topo nav { display: none; } }
+.topo .barra > nav { display: flex; gap: 28px; }
+.topo .barra > nav a { display: inline-flex; align-items: center; min-height: 40px; color: var(--muted); text-decoration: none; font-size: 15px; white-space: nowrap; transition: color .14s var(--ease); }
+.topo .barra > nav a:hover { color: var(--text-strong); }
+@media (max-width: 760px) { .topo .barra > nav { display: none; } }
 
 /* ---------- hero ---------- */
 .hero { position: relative; isolation: isolate; min-height: 100svh; display: flex; flex-direction: column; justify-content: center; padding: 144px 0 96px; text-align: center; }
@@ -174,7 +174,10 @@ a.linha-painel:hover { background: var(--raised-hover); }
 @media (max-width: 820px) { .app { grid-template-columns: 1fr; min-height: 0; } .app aside { display: none; } .app .pp-main { grid-template-columns: 1fr 1fr; padding-top: 48px; } .abas-mobile { display: flex; } .linha-painel { grid-template-columns: auto 1fr 56px auto; } .linha-painel .barra-mini { display: none; } .lista-painel .linha-painel:not(:has(.selo-prova)) { grid-template-columns: 1fr 56px auto; } }
 
 /* ---------- marquee: 48s loop, 96px fade, like the reference ---------- */
-.sec { padding-top: clamp(112px, 14vw, 160px); }
+:root { --sec-pad: clamp(112px, 14vw, 160px); }
+.sec { padding-top: var(--sec-pad); }
+/* an anchor lands on the heading, not on the padding above it: the margin cancels the padding, scroll-padding keeps the header and 24px */
+.sec[id] { scroll-margin-top: calc(-1 * var(--sec-pad)); }
 .marquee { margin-top: 48px; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 96px, #000 calc(100% - 96px), transparent); mask-image: linear-gradient(90deg, transparent, #000 96px, #000 calc(100% - 96px), transparent); }
 .marquee .trilho { display: flex; width: max-content; animation: marquee 48s linear infinite; }
 .marquee:hover .trilho { animation-play-state: paused; }
@@ -670,3 +673,7 @@ html { overflow-x: clip; }
 @media (max-width: 520px) {
   .res-acoes .ha-button { padding-inline: 12px; font-size: 14px; white-space: nowrap; height: 48px; padding-block: 0; }
 }
+
+/* phone menu: Halora shows it below 900px, but the inline nav here hides at 760px, so the toggle and panel only exist below that */
+@media (min-width: 761px) { .topo .ha-header__menu-button, .topo .ha-header__panel { display: none !important; } }
+@media (max-width: 760px) { .topo .ha-header__panel { left: 8px; right: 8px; } .topo .ha-header__panel-actions { grid-template-columns: 1fr; } .topo .ha-header__panel-actions .ha-button { min-height: 48px; } }
