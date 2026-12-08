@@ -2,6 +2,7 @@ import '@originlabsbr/halora/tokens.css';
 import '@originlabsbr/halora/base.css';
 import '@originlabsbr/halora/components/button.css';
 import '@originlabsbr/halora/components/reveal.css';
+import '@originlabsbr/halora/components/header.css';
 import './styles/brand.css';
 import './styles/app.css';
 import { initTheme } from '@originlabsbr/halora/theme';
@@ -84,6 +85,8 @@ const I = {
   lua: '<svg class="lua" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>',
   sol: '<svg class="sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
   pausa: '<svg class="ico-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg><svg class="ico-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>',
+  menu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
+  fechar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
   pessoa: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',
 };
 
@@ -98,12 +101,21 @@ const MASCOTE = `<svg class="mascote" viewBox="0 0 120 120" aria-hidden="true">
     <path d="M44 70c5 6 27 6 32 0" fill="none" stroke="#101508" stroke-width="5" stroke-linecap="round"/></g></svg>`;
 
 // ---------------- shared bits ----------------
-function cabecalho(acao = `<a class="ha-button ha-button--primary ha-button--sm" href="#catalogo">Ver simulados</a>`, links = true) {
+const MENU_LANDING = {
+  links: [['#/painel', 'Meu painel'], ['#catalogo', 'Simulados'], ['#recursos', 'Recursos'], ['#perguntas', 'Perguntas']],
+  acoes: '<a class="ha-button ha-button--primary" href="#catalogo">Ver simulados</a>',
+};
+// phone menu: what the bar hides under 760px (links and secondary buttons) moves into Halora's header panel
+function menuCelular({ links, acoes = '' }) {
+  return `<nav class="ha-header__panel" id="menu-site" aria-label="Menu" hidden><ul class="ha-header__panel-links" role="list">${links.map(([h, t]) => `<li><a href="${h}">${t}</a></li>`).join('')}</ul>${acoes ? `<div class="ha-header__panel-actions">${acoes}</div>` : ''}</nav>`;
+}
+const botaoMenu = () => `<button class="icone-btn ha-header__menu-button" type="button" data-ha-header-menu aria-controls="menu-site" aria-expanded="false" aria-label="Abrir menu" data-label-open="Abrir menu" data-label-close="Fechar menu"><span class="ha-header__menu-open">${I.menu}</span><span class="ha-header__menu-close">${I.fechar}</span></button>`;
+function cabecalho(acao = `<a class="ha-button ha-button--primary ha-button--sm" href="#catalogo">Ver simulados</a>`, links = true, menu = links ? MENU_LANDING : null) {
   const feitos = ler().tentativas.length;
   return `<a class="pular" href="#conteudo" data-pular>Pular para o conteúdo</a><header class="topo" id="topo"><div class="barra">
     <a class="marca" href="#/">${I.marca}Gabarito</a>
     ${links ? `<nav aria-label="Principal"><a href="#/painel">Meu painel${feitos ? ` <span class="contador" aria-label="${feitos} ${feitos === 1 ? 'simulado feito' : 'simulados feitos'}">${feitos}</span>` : ''}</a><a href="#catalogo">Simulados</a><a href="#recursos">Recursos</a><a href="#perguntas">Perguntas</a></nav>` : ''}
-    <div class="acoes-cab">${links ? `<a class="icone-btn painel-ico" href="#/painel" aria-label="Meu painel">${I.stats}</a>` : ''}${botaoTema()}${acao}</div></div></header>`;
+    <div class="acoes-cab">${links ? `<a class="icone-btn painel-ico" href="#/painel" aria-label="Meu painel">${I.stats}</a>` : ''}${botaoTema()}${acao}${menu ? botaoMenu() : ''}</div></div>${menu ? menuCelular(menu) : ''}</header>`;
 }
 // header pill and reveal: Halora behaviors, torn down with the view (the class names stay local)
 function ligarTopo() { aoSair(initHeader({ selector: '.topo', className: 'rolou' })); }
@@ -590,7 +602,7 @@ function telaResultado(id, revisao) {
   const prox = simulados(prova)[sim.numero];
   document.title = `Resultado: ${sim.titulo} · ${prova.nome} | Gabarito`;
   app.innerHTML = `<div class="page-light"></div>
-  ${cabecalho('<span class="acoes-topo"><a class="ha-button ha-button--secondary ha-button--sm" href="#/painel">Meu painel</a><a class="ha-button ha-button--secondary ha-button--sm" href="#/">Início</a></span>', false)}
+  ${cabecalho('<span class="acoes-topo"><a class="ha-button ha-button--secondary ha-button--sm" href="#/painel">Meu painel</a><a class="ha-button ha-button--secondary ha-button--sm" href="#/">Início</a></span>', false, { links: [['#/painel', 'Meu painel'], ['#/', 'Início']] })}
   <main class="resultado" id="conteudo">
     <div class="nota ha-reveal"><h1 class="eyebrow">${esc(prova.nome)} · ${esc(sim.titulo)}${feito.acabouTempo ? ' · o tempo acabou' : ''}</h1>
       <div class="v" aria-label="Nota: ${esc(r.nota.valor)} ${esc(r.nota.max.replace('/', 'de '))}">${esc(r.nota.valor)}<small>${esc(r.nota.max)}</small></div>
@@ -647,7 +659,7 @@ function telaPainel(aba) {
   const st = estatisticas();
   document.title = 'Meu painel | Gabarito';
   app.innerHTML = `<div class="page-light"></div>
-  ${cabecalho(`<span class="acoes-topo"><a class="ha-button ha-button--secondary ha-button--sm" href="#/">Início</a><a class="ha-button ha-button--primary ha-button--sm" href="#catalogo"><span class="so-largo">Fazer um simulado</span><span class="so-curto" aria-hidden="true">Simulado</span></a></span>`, false)}
+  ${cabecalho(`<span class="acoes-topo"><a class="ha-button ha-button--secondary ha-button--sm" href="#/">Início</a><a class="ha-button ha-button--primary ha-button--sm" href="#catalogo"><span class="so-largo">Fazer um simulado</span><span class="so-curto" aria-hidden="true">Simulado</span></a></span>`, false, { links: [['#/', 'Início'], ['#catalogo', 'Fazer um simulado']] })}
   <main class="pagina-painel" id="conteudo">
     <div class="page sec-head"><span class="eyebrow">Meu painel</span><h1 class="h2">${st ? 'Seu progresso.' : 'Seu painel começa aqui.'}<br><span class="dim">${st ? `${st.feitos} ${st.feitos === 1 ? 'simulado feito, salvo' : 'simulados feitos, salvos'} neste aparelho.` : 'Faça um simulado e ele aparece aqui.'}</span></span></h1></div>
     ${painel(aba, true)}
