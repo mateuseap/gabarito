@@ -49,7 +49,8 @@
 
 /* Halora base owns the reset, body defaults and focus ring; these are the local differences. */
 * { margin: 0; }
-html { scroll-padding-top: 92px; scroll-padding-bottom: 24px; } /* 68px pill (12px inset + 56px) plus 24px; 92px also on phones where the pill is 8 + 60 */
+html { scroll-padding-top: 80px; scroll-padding-bottom: 24px; } /* wide screens: 68px pill (12px inset + 56px) plus 12px, so the section fills the view */
+@media (max-width: 760px) { html { scroll-padding-top: 92px; } } /* phones: 8px inset + 60px pill + 24px */
 body { font: 15px/1.6 var(--sans); }
 /* soft lights scattered over the page, like the reference's .page-light */
 .page-light { position: fixed; inset: 0; z-index: -1; pointer-events: none;
@@ -176,7 +177,7 @@ a.linha-painel:hover { background: var(--raised-hover); }
 /* ---------- marquee: 48s loop, 96px fade, like the reference ---------- */
 :root { --sec-pad: clamp(112px, 14vw, 160px); }
 .sec { padding-top: var(--sec-pad); }
-/* an anchor lands on the heading, not on the padding above it: the margin cancels the padding, scroll-padding keeps the header and 24px */
+/* an anchor lands on the heading, not on the padding above it: the margin cancels the padding, scroll-padding keeps the header plus 12px (24px on phones) */
 .sec[id] { scroll-margin-top: calc(-1 * var(--sec-pad)); }
 .marquee { margin-top: 48px; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 96px, #000 calc(100% - 96px), transparent); mask-image: linear-gradient(90deg, transparent, #000 96px, #000 calc(100% - 96px), transparent); }
 .marquee .trilho { display: flex; width: max-content; animation: marquee 48s linear infinite; }
