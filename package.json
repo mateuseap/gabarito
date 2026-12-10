@@ -19,6 +19,6 @@
   },
   "packageManager": "pnpm@9.15.0",
   "dependencies": {
-    "@originlabsbr/halora": "https://github.com/originlabsbr/halora/releases/download/v0.4.0/originlabsbr-halora-0.4.0.tgz"
+    "@originlabsbr/halora": "https://github.com/originlabsbr/halora/releases/download/v0.4.1/originlabsbr-halora-0.4.1.tgz"
   }
 }
