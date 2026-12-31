@@ -259,7 +259,7 @@ function landing() {
   const marcas = [...PROVAS.map((p) => [p.sigla, p.nome, p.cor]), ...EM_BREVE.map((p) => [p.sigla, p.nome, p.cor])];
   const lista = marcas.map(([s, n, c]) => `<li><span class="logo" style="background:${c}">${esc(s)}</span>${esc(n)}</li>`).join('');
 
-  app.innerHTML = `<div class="page-light"></div>
+  if (!escrito) app.innerHTML = `<div class="page-light"></div>
   ${cabecalho()}
   <main id="conteudo">
   <section class="hero page" id="inicio">
@@ -371,10 +371,18 @@ function landing() {
     <div><h2 class="rodape-t">Projeto</h2><a href="https://github.com/mateuseap/gabarito" target="_blank" rel="noopener">GitHub</a><a href="https://github.com/mateuseap/gabarito/issues" target="_blank" rel="noopener">Sugerir uma prova</a><a href="https://github.com/mateuseap/gabarito/blob/main/LICENSE" target="_blank" rel="noopener">Licença MIT</a></div>
   </div></footer>`;
 
+  if (escrito) assumir();
   ligarTopo(); ligarReveal(); ligarPainel(); ligarFeats(); ligarAbas();
   // the feature clock counts down while visible, as a preview of the real one
   let s = 3600; const t = setInterval(() => { const el = document.getElementById('gaugeT'); if (el) { s = s > 0 ? s - 1 : 3600; el.textContent = formatarTempo(s * 1000); } }, 1000);
   aoSair(() => clearInterval(t));
+}
+
+// The page written by the build is already on screen: what is in view stays put instead of animating in again,
+// and the theme buttons get no tooltip that a freshly drawn page would not have.
+function assumir() {
+  app.querySelectorAll('.ha-reveal').forEach((el) => { if (el.getBoundingClientRect().top < innerHeight) el.classList.add('is-visible'); });
+  app.querySelectorAll('[data-ha-theme-toggle]').forEach((b) => b.removeAttribute('title'));
 }
 
 // Fixed anatomy, same on every card: badge and name, summary, format facts, simulado picker, actions.
@@ -701,7 +709,8 @@ const congelar = () => { congelado = true; requestAnimationFrame(() => requestAn
 const irPara = (y) => scrollTo({ top: y, left: 0, behavior: 'instant' });
 
 function rota() {
-  const alvo = parseRota(location.hash), landingNaTela = !!document.getElementById('inicio');
+  const herdado = escrito;
+  const alvo = parseRota(location.hash), landingNaTela = !herdado && !!document.getElementById('inicio');
   // a key per history entry; entries opened by a link have no state yet, entries reached by back or forward do
   const voltou = !!history.state?.k && history.state.k in posicoes;
   const y = voltou ? posicoes[history.state.k] : null;
@@ -722,12 +731,17 @@ function rota() {
   } else {
     document.querySelectorAll('.modal').forEach((m) => m.remove());
   }
+  escrito = false;
   // an unknown simulado or result sends the visitor home through a new hashchange: nothing to place here
   if (parseRota(location.hash).tipo !== alvo.tipo) return;
   if (y !== null) irPara(y);
   else if (alvo.tipo === 'landing' && alvo.ancora && document.getElementById(alvo.ancora)) document.getElementById(alvo.ancora).scrollIntoView({ behavior: 'instant' });
-  else irPara(0);
+  else if (!herdado) irPara(0); // the written page may already have been scrolled
   if (alvo.tipo === 'landing' && landingNaTela) primeiraRota = false; else focarConteudo();
 }
 addEventListener('hashchange', rota);
+// the head script hid the written first visit because this one needs another screen: drop it and draw as usual
+const raiz = document.documentElement;
+if (raiz.classList.contains('desenhar')) { app.textContent = ''; raiz.classList.remove('desenhar'); }
+let escrito = !!app.firstElementChild;
 rota();
