@@ -86,7 +86,7 @@ pnpm test
 pnpm build
 ```
 
-Site estático feito com Vite, sem framework. A imagem Docker roda os testes, compila e serve com nginx. Cada push na `main` publica `ghcr.io/mateuseap/gabarito`, e o [homelab](https://github.com/mateuseap/homelab) roda o site em [gabarito.lab.mateuseap.com](https://gabarito.lab.mateuseap.com).
+Site estático feito com Vite, sem framework. O `pnpm build` também escreve a página inicial (como numa primeira visita) dentro do `dist/index.html` e gera o `llms.txt` a partir do catálogo (`prerender.js`), para quem não roda JavaScript, como buscadores. Endereços desconhecidos respondem 404. A imagem Docker roda os testes, compila e serve com nginx. Cada push na `main` publica `ghcr.io/mateuseap/gabarito`, e o [homelab](https://github.com/mateuseap/homelab) roda o site em [gabarito.lab.mateuseap.com](https://gabarito.lab.mateuseap.com).
 
 ## Licença
 
