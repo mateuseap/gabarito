@@ -18,8 +18,13 @@
     try { t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; } catch (e) { t = 'light'; }
   }
   d.setAttribute('data-theme', t);
+  /* the build writes the first visit into #app: a screen or section address, or saved progress, must not see it */
+  var salvo = false;
+  try { salvo = !!localStorage.getItem('gabarito:v1'); } catch (e) {}
+  if (salvo || (location.hash.length > 1 && location.hash !== '#/')) d.classList.add('desenhar');
 })();
 </script>
+<style>.desenhar #app { display: none; }</style>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Gabarito">
 <meta property="og:locale" content="pt_BR">
