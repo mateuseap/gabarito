@@ -38,13 +38,13 @@ function llms({ PROVAS, EM_BREVE, simulados, totalQuestoes }) {
 
 > Simulados grátis no formato exato de cada prova, com cronômetro, correção na hora e explicação de cada questão.
 
-- Endereço: ${SITE}/
+- Endereço: [Gabarito](${SITE}/)
 - Grátis e sem conta. O progresso fica salvo só no navegador de quem faz; não há servidor.
 - ${totalQuestoes()} questões inéditas, escritas a partir do conteúdo oficial de cada prova. Sem vínculo com as bancas.
 
 ## Provas disponíveis
 
-${PROVAS.map((p) => `- ${p.nome} (${p.curto}): ${p.resumo} ${simulados(p).length} simulados de ${p.formato.questoes} questões, ${p.formato.minutos} minutos cada.${p.idioma === 'en' ? ' Questões em inglês.' : ''} Fonte oficial: ${p.fonte.url}`).join('\n')}
+${PROVAS.map((p) => `- ${p.nome} (${p.curto}): ${p.resumo} ${simulados(p).length} simulados de ${p.formato.questoes} questões, ${p.formato.minutos} minutos cada.${p.idioma === 'en' ? ' Questões em inglês.' : ''} [Fonte oficial](${p.fonte.url})`).join('\n')}
 
 ## Em breve
 
@@ -52,7 +52,7 @@ ${EM_BREVE.map((p) => `- ${p.nome}`).join('\n')}
 
 ## Código
 
-https://github.com/mateuseap/gabarito
+- [GitHub](https://github.com/mateuseap/gabarito)
 `;
 }
 
