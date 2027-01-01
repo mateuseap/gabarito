@@ -14,7 +14,7 @@ import { corrigir, formatarTempo, montarTentativa } from './motor.js';
 import { acaoPrincipal, resumoSimulados } from './progresso.js';
 import { parseRota, precisaRedesenhar } from './rota.js';
 import { TEMA } from './tema.js';
-import { I, botaoTema as botao, cabecalho as moldura, esc, rodape } from './moldura.js';
+import { CONTORNO, I, MASCOTE, botaoTema as botao, cabecalho as moldura, esc, rodape } from './moldura.js';
 
 // Progress lives in the student's browser only: no account, no server.
 const CHAVE = 'gabarito:v1';
@@ -55,16 +55,6 @@ const LETRAS = 'ABCDE';
 const botaoPausar = () => `<button type="button" class="ha-button ha-button--secondary ha-button--sm pausar" data-ha-motion-toggle aria-pressed="${document.documentElement.dataset.motion === 'off'}">${I.pausa}<span class="txt-p">Pausar animações</span><span class="txt-r">Retomar animações</span></button>`;
 let limpar = [];
 const aoSair = (fn) => limpar.push(fn);
-
-// mascot: the brand check-mark as a living blob (float, blink, shine), timings from the reference
-const MASCOTE = `<svg class="mascote" viewBox="0 0 120 120" aria-hidden="true">
-  <defs><radialGradient id="mg" cx="40%" cy="30%" r="80%"><stop offset="0" stop-color="#d6f5a8"/><stop offset=".55" stop-color="#a8e05f"/><stop offset="1" stop-color="#5fa22a"/></radialGradient>
-  <clipPath id="mc"><rect x="18" y="14" width="84" height="84" rx="26"/></clipPath></defs>
-  <ellipse class="sombra" cx="60" cy="110" rx="30" ry="5" fill="#a8e05f" opacity=".25"/>
-  <g class="corpo"><rect x="18" y="14" width="84" height="84" rx="26" fill="url(#mg)"/>
-    <g clip-path="url(#mc)"><rect class="brilho" x="10" y="0" width="22" height="120" fill="#fff" opacity=".35"/></g>
-    <ellipse class="olho" cx="47" cy="50" rx="6" ry="8" fill="#101508"/><ellipse class="olho" cx="73" cy="50" rx="6" ry="8" fill="#101508"/>
-    <path d="M44 70c5 6 27 6 32 0" fill="none" stroke="#101508" stroke-width="5" stroke-linecap="round"/></g></svg>`;
 
 // ---------------- shared bits ----------------
 const botaoTema = () => botao(rotuloTema());
@@ -242,7 +232,7 @@ function landing() {
       <div class="abas ha-reveal" data-d="1" role="group" aria-label="Filtrar por categoria">
         ${[{ id: 'todas', nome: 'Todas' }, ...CATEGORIAS].map((c) => `<button type="button" aria-pressed="${c.id === filtroCat}" data-cat="${c.id}">${esc(c.nome)}</button>`).join('')}
       </div>
-      <div class="provas" id="provas">${PROVAS.map((p, i) => cartaoProva(p, ler(), i)).join('')}</div>
+      <div class="provas" id="provas" data-n="${PROVAS.length}">${PROVAS.map((p, i) => cartaoProva(p, ler(), i)).join('')}</div>
       <div class="breve-bloco ha-reveal" id="breve"><h3 class="breve-t">Em breve</h3>
         <ul class="breve">${EM_BREVE.map((b) => `<li data-cat="${b.categoria}"><span class="selo-prova" style="--cor:${b.cor}" aria-hidden="true">${esc(b.sigla)}</span><span class="breve-nome">${esc(b.nome)}<span class="small">${esc(CATEGORIAS.find((c) => c.id === b.categoria)?.nome || '')}</span></span></li>`).join('')}</ul></div>
     </div>
@@ -301,10 +291,10 @@ function landing() {
       <div class="ha-reveal" data-d="1">${[
         ['As questões são das provas reais?', 'Não. São inéditas, escritas a partir do conteúdo oficial (edital ou guia da certificação), no mesmo formato. Provas reais normalmente não são divulgadas.'],
         ['Preciso criar conta?', 'Não. É só abrir e fazer. O progresso fica salvo no navegador deste aparelho. Se você limpar os dados do navegador, o histórico some.'],
-        ['O simulado da AWS é igual à prova?', 'Na proporção de domínios e no ritmo, sim: 20 questões em 28 minutos, o mesmo tempo por questão da prova de 65 em 90 minutos. A nota de 100 a 1000 é uma estimativa; a AWS usa um modelo de pontuação próprio.'],
+        ['Os simulados da AWS são iguais à prova?', 'Na proporção de domínios e no ritmo, sim. No Cloud Practitioner, são 20 questões em 28 minutos, o mesmo tempo por questão da prova de 65 em 90 minutos. No Solutions Architect, 20 em 40, o ritmo da prova de 65 em 130. A nota de 100 a 1000 é uma estimativa; a AWS usa um modelo de pontuação próprio.'],
         ['A ETE de Limoeiro está aqui?', 'Sim. A seleção das ETEs de Pernambuco é uma prova única para as 71 escolas, inclusive a ETE José Humberto de Moura Cavalcanti, em Limoeiro.'],
         ['Funciona no celular?', 'Sim. Mas a maioria dessas provas é feita no computador, então vale treinar pelo menos uma vez num computador.'],
-        ['Vai ter mais provas?', 'Sim. IFPE, ENEM e AWS Solutions Architect estão na fila. Cada prova nova entra no mesmo formato.'],
+        ['Vai ter mais provas?', 'Sim. IFPE e ENEM estão na fila. Cada prova nova entra no mesmo formato.'],
       ].map(([p, r]) => `<details><summary>${p}${I.mais}</summary><p>${r}</p></details>`).join('')}</div>
     </div>
   </section>
@@ -312,7 +302,7 @@ function landing() {
   <section class="fim-cta" aria-labelledby="t-fim">
     <div class="page ha-reveal"><h2 class="h2" id="t-fim">Pare de ler.<br><span class="dim">Comece a treinar.</span></h2>
       <a class="ha-button ha-button--primary" href="#catalogo">Escolher uma prova</a><p class="small">Grátis, sem cadastro.</p></div>
-    <svg class="contorno" viewBox="0 0 1000 560" aria-hidden="true"><rect x="250" y="40" width="500" height="560" rx="150"/><ellipse cx="400" cy="300" rx="62" ry="84"/><ellipse cx="600" cy="300" rx="62" ry="84"/><path d="M380 470c60 60 180 60 240 0"/></svg>
+    ${CONTORNO}
   </section>
   </main>
 
@@ -415,9 +405,11 @@ function filtrarCatalogo(cat, avisar) {
   filtroCat = cat;
   document.querySelectorAll('.abas button').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.cat === cat)));
   document.querySelectorAll('.provas [data-cat], .breve [data-cat]').forEach((el) => { el.hidden = cat !== 'todas' && el.dataset.cat !== cat; });
+  const visiveis = document.querySelectorAll('.provas [data-cat]:not([hidden])').length;
+  document.getElementById('provas')?.setAttribute('data-n', visiveis);
   const breve = document.getElementById('breve');
   if (breve) breve.hidden = !breve.querySelector('[data-cat]:not([hidden])');
-  if (avisar) anunciar(`${document.querySelectorAll('.provas [data-cat]:not([hidden])').length} provas`);
+  if (avisar) anunciar(`${visiveis} ${visiveis === 1 ? 'prova' : 'provas'}`);
 }
 function ligarAbas() {
   document.querySelectorAll('.abas button').forEach((b) => b.onclick = () => filtrarCatalogo(b.dataset.cat, true));

@@ -29,15 +29,16 @@ Quem chega numa prova sem ter treinado no ritmo dela perde pontos por tempo, nã
 
 | Prova | Formato do simulado | Simulados | Fonte |
 |--|--|--|--|
-| 🟩 **ETE Pernambuco 2027** | 20 questões, 5 alternativas, 60 min, 10 Português + 10 Matemática | 8 | [Edital ETE 2027.1](https://www.educacaoprofissional.org/selecao/downloads/3/EDITAL-ETE-INTEGRADO-2027_.pdf) |
-| 🟧 **AWS Cloud Practitioner (CLF-C02)** | 20 questões, 4 alternativas, 28 min, domínios 24/30/34/12% | 5 | [Exam Guide CLF-C02](https://d1.awsstatic.com/training-and-certification/docs-cloud-practitioner/AWS-Certified-Cloud-Practitioner_Exam-Guide.pdf) |
-| 🟦 **Microsoft Azure Fundamentals (AZ-900)** | 20 questões, 4 alternativas, 18 min, domínios 25/40/35% (5/8/7 questões) | 3 | [Study guide AZ-900](https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-900) |
+| 🟩 **ETE Pernambuco 2027** | 20 questões, 5 alternativas, 60 min, 10 Português + 10 Matemática | 12 | [Edital ETE 2027.1](https://www.educacaoprofissional.org/selecao/downloads/3/EDITAL-ETE-INTEGRADO-2027_.pdf) |
+| 🟧 **AWS Cloud Practitioner (CLF-C02)** | 20 questões, 4 alternativas, 28 min, domínios 24/30/34/12% | 10 | [Exam Guide CLF-C02](https://d1.awsstatic.com/training-and-certification/docs-cloud-practitioner/AWS-Certified-Cloud-Practitioner_Exam-Guide.pdf) |
+| 🟧 **AWS Solutions Architect (SAA-C03)** | 20 questões, 4 alternativas, 40 min, domínios 30/25/25/20% (6/5/5/4 questões) | 5 | [Exam Guide SAA-C03](https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-associate-03/solutions-architect-associate-03.html) |
+| 🟦 **Microsoft Azure Fundamentals (AZ-900)** | 20 questões, 4 alternativas, 18 min, domínios 25/40/35% (5/8/7 questões) | 8 | [Study guide AZ-900](https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/az-900) |
 
-Na fila: IFPE Integrado, ENEM e AWS Solutions Architect Associate.
+Na fila: IFPE Integrado e ENEM.
 
 O simulado do Azure segue o mesmo princípio: a prova real tem 45 minutos e, em geral, de 40 a 60 questões, então o simulado de 20 questões usa 18 minutos. A nota de 100 a 1000 também é uma estimativa.
 
-A ETE é uma prova única para as 71 Escolas Técnicas Estaduais de Pernambuco, inclusive a ETE José Humberto de Moura Cavalcanti, em Limoeiro. O simulado da AWS mantém o ritmo da prova real (65 questões em 90 minutos) e a proporção de domínios; a nota de 100 a 1000 é uma estimativa, porque a AWS usa um modelo de pontuação próprio.
+A ETE é uma prova única para as 71 Escolas Técnicas Estaduais de Pernambuco, inclusive a ETE José Humberto de Moura Cavalcanti, em Limoeiro. Os simulados da AWS mantêm o ritmo das provas reais (65 questões em 90 minutos no Cloud Practitioner, 65 em 130 no Solutions Architect) e a proporção de domínios; a nota de 100 a 1000 é uma estimativa, porque a AWS usa um modelo de pontuação próprio.
 
 Todas as questões são inéditas, escritas a partir do conteúdo oficial. O Gabarito não tem vínculo com a SEE-PE, a AWS, a Microsoft ou outras bancas.
 
@@ -70,7 +71,7 @@ O visual segue a referência de [heysusi.app](https://heysusi.app): fundo quase 
 
 ## Adicionar provas e simulados
 
-O catálogo é o ponto de extensão. Nada na interface é específico de uma prova. Cada prova também tem uma página pública própria, para buscadores e para quem chega por eles: [ETE Pernambuco](https://gabarito.lab.mateuseap.com/ete-pernambuco/), [AWS Cloud Practitioner](https://gabarito.lab.mateuseap.com/aws-cloud-practitioner/) e [AZ-900](https://gabarito.lab.mateuseap.com/azure-az-900/).
+O catálogo é o ponto de extensão. Nada na interface é específico de uma prova. Cada prova também tem uma página pública própria, para buscadores e para quem chega por eles, que já abre com questões do simulado 1 para responder ali mesmo, mostra a folha de respostas de cada simulado feito no aparelho, o peso de cada matéria e a nota para cada número de acertos: [ETE Pernambuco](https://gabarito.lab.mateuseap.com/ete-pernambuco/), [AWS Cloud Practitioner](https://gabarito.lab.mateuseap.com/aws-cloud-practitioner/), [AWS Solutions Architect](https://gabarito.lab.mateuseap.com/aws-solutions-architect/) e [AZ-900](https://gabarito.lab.mateuseap.com/azure-az-900/).
 
 - **Mais um simulado de uma prova existente:** acrescente um bloco de questões em cada arquivo de disciplina (por exemplo `src/data/portugues.js` e `src/data/matematica.js`). O simulado aparece sozinho.
 - **Outra prova:** crie o arquivo de questões e acrescente uma entrada em `PROVAS`, em `src/data/catalogo.js`, com formato, regras, fonte, disciplinas e as funções `avaliar` e `nota`. O campo `pagina` (`endereco`, `h1`, `titulo` com menos de 60 caracteres, `descricao` com menos de 155) cria a página da prova: o endereço não leva ano, e nada precisa mudar no nginx. Provas em `EM_BREVE` não têm página.
