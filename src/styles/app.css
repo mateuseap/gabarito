@@ -105,6 +105,7 @@ p, li { text-wrap: wrap; }
 /* the mascot: a check-mark blob that floats and blinks, timings from the reference */
 .mascote { width: 112px; height: 112px; margin: 0 auto 28px; position: relative; }
 .mascote .corpo { animation: float 3.8s ease-in-out infinite; transform-origin: 50% 60%; }
+.mascote .boca-oh { display: none; }
 .mascote .sombra { animation: sombra 3.8s ease-in-out infinite; transform-origin: center; transform-box: fill-box; }
 .mascote .olho { animation: blink 5.4s ease-in-out infinite; transform-origin: center; transform-box: fill-box; }
 .mascote .brilho { animation: shine 7s var(--ease) 1.5s infinite; }

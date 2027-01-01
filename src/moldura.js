@@ -27,6 +27,18 @@ export const I = {
   pessoa: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',
 };
 
+// mascot: the brand check-mark as a living blob (float, blink, shine), timings from the reference
+export const MASCOTE = `<svg class="mascote" viewBox="0 0 120 120" aria-hidden="true">
+  <defs><radialGradient id="mg" cx="40%" cy="30%" r="80%"><stop offset="0" stop-color="#d6f5a8"/><stop offset=".55" stop-color="#a8e05f"/><stop offset="1" stop-color="#5fa22a"/></radialGradient>
+  <clipPath id="mc"><rect x="18" y="14" width="84" height="84" rx="26"/></clipPath></defs>
+  <ellipse class="sombra" cx="60" cy="110" rx="30" ry="5" fill="#a8e05f" opacity=".25"/>
+  <g class="corpo"><rect x="18" y="14" width="84" height="84" rx="26" fill="url(#mg)"/>
+    <g clip-path="url(#mc)"><rect class="brilho" x="10" y="0" width="22" height="120" fill="#fff" opacity=".35"/></g>
+    <ellipse class="olho" cx="47" cy="50" rx="6" ry="8" fill="#101508"/><ellipse class="olho" cx="73" cy="50" rx="6" ry="8" fill="#101508"/>
+    <path class="boca" d="M44 70c5 6 27 6 32 0" fill="none" stroke="#101508" stroke-width="5" stroke-linecap="round"/><path class="boca-oh" d="M50 73h20" fill="none" stroke="#101508" stroke-width="5" stroke-linecap="round"/></g></svg>`;
+// its outline, behind the last call of a page
+export const CONTORNO = '<svg class="contorno" viewBox="0 0 1000 560" aria-hidden="true"><rect x="250" y="40" width="500" height="560" rx="150"/><ellipse cx="400" cy="300" rx="62" ry="84"/><ellipse cx="600" cy="300" rx="62" ry="84"/><path d="M380 470c60 60 180 60 240 0"/></svg>';
+
 export const botaoTema = (rotulo) => `<button type="button" class="icone-btn tema-toggle" data-ha-theme-toggle aria-label="${rotulo}">${I.lua}${I.sol}</button>`;
 
 // ---------------- header and footer ----------------
