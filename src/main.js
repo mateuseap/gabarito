@@ -232,7 +232,7 @@ function landing() {
       <div class="abas ha-reveal" data-d="1" role="group" aria-label="Filtrar por categoria">
         ${[{ id: 'todas', nome: 'Todas' }, ...CATEGORIAS].map((c) => `<button type="button" aria-pressed="${c.id === filtroCat}" data-cat="${c.id}">${esc(c.nome)}</button>`).join('')}
       </div>
-      <div class="provas" id="provas">${PROVAS.map((p, i) => cartaoProva(p, ler(), i)).join('')}</div>
+      <div class="provas" id="provas" data-n="${PROVAS.length}">${PROVAS.map((p, i) => cartaoProva(p, ler(), i)).join('')}</div>
       <div class="breve-bloco ha-reveal" id="breve"><h3 class="breve-t">Em breve</h3>
         <ul class="breve">${EM_BREVE.map((b) => `<li data-cat="${b.categoria}"><span class="selo-prova" style="--cor:${b.cor}" aria-hidden="true">${esc(b.sigla)}</span><span class="breve-nome">${esc(b.nome)}<span class="small">${esc(CATEGORIAS.find((c) => c.id === b.categoria)?.nome || '')}</span></span></li>`).join('')}</ul></div>
     </div>
@@ -291,10 +291,10 @@ function landing() {
       <div class="ha-reveal" data-d="1">${[
         ['As questões são das provas reais?', 'Não. São inéditas, escritas a partir do conteúdo oficial (edital ou guia da certificação), no mesmo formato. Provas reais normalmente não são divulgadas.'],
         ['Preciso criar conta?', 'Não. É só abrir e fazer. O progresso fica salvo no navegador deste aparelho. Se você limpar os dados do navegador, o histórico some.'],
-        ['O simulado da AWS é igual à prova?', 'Na proporção de domínios e no ritmo, sim: 20 questões em 28 minutos, o mesmo tempo por questão da prova de 65 em 90 minutos. A nota de 100 a 1000 é uma estimativa; a AWS usa um modelo de pontuação próprio.'],
+        ['Os simulados da AWS são iguais à prova?', 'Na proporção de domínios e no ritmo, sim. No Cloud Practitioner, são 20 questões em 28 minutos, o mesmo tempo por questão da prova de 65 em 90 minutos. No Solutions Architect, 20 em 40, o ritmo da prova de 65 em 130. A nota de 100 a 1000 é uma estimativa; a AWS usa um modelo de pontuação próprio.'],
         ['A ETE de Limoeiro está aqui?', 'Sim. A seleção das ETEs de Pernambuco é uma prova única para as 71 escolas, inclusive a ETE José Humberto de Moura Cavalcanti, em Limoeiro.'],
         ['Funciona no celular?', 'Sim. Mas a maioria dessas provas é feita no computador, então vale treinar pelo menos uma vez num computador.'],
-        ['Vai ter mais provas?', 'Sim. IFPE, ENEM e AWS Solutions Architect estão na fila. Cada prova nova entra no mesmo formato.'],
+        ['Vai ter mais provas?', 'Sim. IFPE e ENEM estão na fila. Cada prova nova entra no mesmo formato.'],
       ].map(([p, r]) => `<details><summary>${p}${I.mais}</summary><p>${r}</p></details>`).join('')}</div>
     </div>
   </section>
@@ -405,9 +405,11 @@ function filtrarCatalogo(cat, avisar) {
   filtroCat = cat;
   document.querySelectorAll('.abas button').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.cat === cat)));
   document.querySelectorAll('.provas [data-cat], .breve [data-cat]').forEach((el) => { el.hidden = cat !== 'todas' && el.dataset.cat !== cat; });
+  const visiveis = document.querySelectorAll('.provas [data-cat]:not([hidden])').length;
+  document.getElementById('provas')?.setAttribute('data-n', visiveis);
   const breve = document.getElementById('breve');
   if (breve) breve.hidden = !breve.querySelector('[data-cat]:not([hidden])');
-  if (avisar) anunciar(`${document.querySelectorAll('.provas [data-cat]:not([hidden])').length} provas`);
+  if (avisar) anunciar(`${visiveis} ${visiveis === 1 ? 'prova' : 'provas'}`);
 }
 function ligarAbas() {
   document.querySelectorAll('.abas button').forEach((b) => b.onclick = () => filtrarCatalogo(b.dataset.cat, true));
