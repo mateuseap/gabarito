@@ -13,6 +13,8 @@ export const CATEGORIAS = [
 export const PROVAS = [
   {
     id: 'ete-pe-2027',
+    // the exam's own public page: its address has no year, so it stays when the exam is updated
+    pagina: { endereco: 'ete-pernambuco', h1: 'Simulado ETE Pernambuco 2027', titulo: 'Simulado ETE Pernambuco grátis, com gabarito | Gabarito', descricao: 'Simulado da ETE Pernambuco com 20 questões de Português e Matemática em 60 minutos, correção na hora e explicação de cada uma. Grátis, sem cadastro.' },
     nome: 'ETE Pernambuco 2027',
     curto: 'ETE-PE',
     categoria: 'selecao',
@@ -45,6 +47,7 @@ export const PROVAS = [
   },
   {
     id: 'aws-clf-c02',
+    pagina: { endereco: 'aws-cloud-practitioner', h1: 'Simulado AWS Cloud Practitioner (CLF-C02)', titulo: 'Simulado AWS Cloud Practitioner (CLF-C02) | Gabarito', descricao: 'Simulado AWS Cloud Practitioner grátis, com questões em inglês como na prova, cronômetro, correção na hora e explicação de cada questão.' },
     nome: 'AWS Cloud Practitioner',
     curto: 'CLF-C02',
     categoria: 'cert',
@@ -80,6 +83,7 @@ export const PROVAS = [
   },
   {
     id: 'azure-az900',
+    pagina: { endereco: 'azure-az-900', h1: 'Simulado AZ-900: Microsoft Azure Fundamentals', titulo: 'Simulado AZ-900 (Azure Fundamentals) grátis | Gabarito', descricao: 'Simulado AZ-900 grátis, com questões em inglês como na prova, cronômetro, correção na hora e explicação de cada questão. Sem cadastro.' },
     nome: 'Microsoft Azure Fundamentals',
     curto: 'AZ-900',
     categoria: 'cert',

@@ -205,6 +205,8 @@ a.linha-painel:hover { background: var(--raised-hover); }
 .pc-nome { display: flex; flex-direction: column; min-width: 0; }
 .pc-cat { font-size: 13px; font-weight: 500; color: var(--accent-text); }
 .prova-card h3 { font-size: 20px; line-height: 1.25; font-weight: 500; letter-spacing: -.02em; color: var(--text); text-wrap: balance; }
+.prova-card h3 a { color: inherit; text-decoration: none; }
+.prova-card h3 a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .prova-card .sub { font-size: 13px; color: var(--faint); }
 .pc-resumo { align-self: start; color: var(--muted); font-size: 15px; line-height: 1.55; }
 .selo-prova { width: 48px; height: 48px; border-radius: 28%; display: grid; place-items: center; font-weight: 700; font-size: 13px; color: var(--logo-ink); background: var(--cor); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), 0 8px 20px -10px var(--cor); flex: none; }

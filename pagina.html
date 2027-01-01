@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="light" data-brand="gabarito">
+<head>
+<!-- the mould of the exam pages: prerender.js fills it once per exam of the catalogue -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#060608">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4f6f1">
+<script>
+/* sets the theme before first paint: stored choice, then the OS preference, then light */
+(function () {
+  var d = document.documentElement, t = null;
+  try { t = localStorage.getItem('gabarito-theme'); } catch (e) {}
+  if (t !== 'light' && t !== 'dark') {
+    try { t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; } catch (e) { t = 'light'; }
+  }
+  d.setAttribute('data-theme', t);
+})();
+</script>
+<!--cabeca-->
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+<!--corpo-->
+<script type="module" src="/src/pagina-cliente.js"></script>
+</body>
+</html>
