@@ -11,7 +11,9 @@ const LETRAS = 'ABCDE';
 function amostras(prova) {
   const sim = simulados(prova)[0];
   const questoes = montarTentativa(sim, 1).questoes.filter((q) => !q.texto);
-  const filas = prova.disciplinas.map((d) => questoes.filter((q) => q.disciplina === d.id));
+  // the short ones first: the window opens beside the title and should fit on the screen with it
+  const tamanho = (q) => q.enunciado.length + q.alternativas.join('').length;
+  const filas = prova.disciplinas.map((d) => questoes.filter((q) => q.disciplina === d.id).sort((a, b) => tamanho(a) - tamanho(b)));
   return filas.flatMap((f) => f.map((q, i) => ({ q, i }))).sort((a, b) => a.i - b.i).slice(0, Math.max(3, filas.length))
     .map(({ q }) => ({ ...q, sim, materia: prova.disciplinas.find((d) => d.id === q.disciplina) }));
 }
