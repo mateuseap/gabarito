@@ -28,7 +28,7 @@ qs.forEach((q) => $$('.alt', q).forEach((b, i, todas) => b.addEventListener('cli
   q.classList.add('vista'); todas[certa].classList.add('certa'); if (!ok) b.classList.add('errada');
   todas.forEach((x) => x.setAttribute('aria-disabled', 'true'));
   certas += ok; janela.dataset.humor = ok ? 'bem' : 'mal';
-  $('#placar').textContent = ultima ? `${certas} de ${qs.length} certas` : ok ? 'Certa.' : 'Não foi dessa vez.';
+  $('#placar').textContent = ultima ? `${certas} de ${qs.length} certas` : ok ? 'Certa.' : 'Ainda não.';
   proxima.hidden = ultima; $('#inteira').hidden = !ultima; proxima.disabled = false;
 })));
 proxima.addEventListener('click', () => {

@@ -47,7 +47,7 @@
 .porque { margin-top: auto; }
 .antes { display: grid; place-items: center; padding: 14px; border-radius: 16px; border: 1px dashed var(--border-strong); font-size: 13px; color: var(--faint); text-align: center; }
 .porque .explica { visibility: hidden; font-size: 14px; line-height: 1.5; }
-.q.vista .explica { visibility: visible; animation: entra .45s var(--ease); }
+.q.on.vista .explica { visibility: visible; animation: entra .45s var(--ease); }
 .q.vista .antes { visibility: hidden; }
 .aberta-pe { display: flex; align-items: center; justify-content: flex-end; gap: 12px; min-height: 40px; }
 .aberta-pe p { flex: 1; font-size: 15px; font-weight: 600; color: var(--text-strong); }
