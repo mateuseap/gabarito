@@ -8,7 +8,7 @@ import './styles/app.css';
 import './styles/pagina.css';
 import { initTheme } from '@originlabsbr/halora/theme';
 import { initHeader } from '@originlabsbr/halora/header';
-import { TEMA } from './moldura.js';
+import { TEMA } from './tema.js';
 
 initTheme(TEMA);
 initHeader({ selector: '.topo', className: 'rolou' });

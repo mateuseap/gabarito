@@ -13,7 +13,8 @@ import { CATEGORIAS, EM_BREVE, PROVAS, provaDoSimulado, simulados, totalQuestoes
 import { corrigir, formatarTempo, montarTentativa } from './motor.js';
 import { acaoPrincipal, resumoSimulados } from './progresso.js';
 import { parseRota, precisaRedesenhar } from './rota.js';
-import { I, TEMA, botaoTema as botao, cabecalho as moldura, esc, rodape } from './moldura.js';
+import { TEMA } from './tema.js';
+import { I, botaoTema as botao, cabecalho as moldura, esc, rodape } from './moldura.js';
 
 // Progress lives in the student's browser only: no account, no server.
 const CHAVE = 'gabarito:v1';

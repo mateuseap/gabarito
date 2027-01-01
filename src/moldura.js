@@ -1,19 +1,7 @@
-// What the app and the exam pages share: icons, header, footer and theme. Plain strings, so the build can use them too.
+// What the app and the exam pages share: icons, header and footer. Plain strings, so the build can use them too.
 import { PROVAS } from './data/catalogo.js';
 
 export const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-
-// Theme: Halora's initTheme owns data-theme, the stored choice (key gabarito-theme), the OS fallback and the toggles.
-// The inline script in the page's head sets data-theme before first paint.
-const TEMA_CHAVE = 'gabarito-theme';
-const COR_TEMA = { dark: '#060608', light: '#f4f6f1' };
-const guardado = () => { try { return localStorage.getItem(TEMA_CHAVE); } catch { return null; } };
-export const TEMA = {
-  storageKey: TEMA_CHAVE,
-  labels: { toLight: 'Mudar para o tema claro', toDark: 'Mudar para o tema escuro' },
-  // an explicit choice can differ from the OS, so both theme-color tags follow it
-  onChange: (t) => { if (guardado()) document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', COR_TEMA[t])); },
-};
 
 export const I = {
   marca: '<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="18" fill="#a8e05f"/><path d="M19 33.5l8.5 8.5L45 23.5" fill="none" stroke="#101508" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>',

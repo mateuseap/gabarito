@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { escrever } from '../prerender.js';
 import { PROVAS, simulados } from '../src/data/catalogo.js';
@@ -5,6 +6,12 @@ import { esc } from '../src/moldura.js';
 import { topicos } from '../src/pagina.js';
 
 describe('exam pages', () => {
+  it('keeps the page script away from the question banks', () => {
+    const ler = (f) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8');
+    expect(ler('pagina-cliente.js')).not.toMatch(/moldura|catalogo|motor|data\//);
+    expect(ler('tema.js')).not.toMatch(/^import/m);
+  });
+
   it('writes a page for every exam, in the sitemap and in llms.txt', async () => {
     const { pagina, provas, sitemap, llms } = await escrever();
     expect(provas.map((x) => x.endereco)).toEqual(PROVAS.map((p) => p.pagina.endereco));
