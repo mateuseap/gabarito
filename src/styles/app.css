@@ -197,6 +197,8 @@ a.linha-painel:hover { background: var(--raised-hover); }
    Where subgrid exists the five rows line up across cards, so every card is the same height
    and every section starts at the same y no matter how long the summary or how many simulados. */
 .provas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 20px; margin-top: 32px; }
+/* four cards make two rows of two, not three and one */
+.provas[data-n="4"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .prova-card { position: relative; display: flex; flex-direction: column; gap: 20px; margin-bottom: 20px; padding: 28px; border-radius: 28px; background: var(--surface); border: 1px solid var(--border-strong); box-shadow: var(--shadow-glass); overflow: hidden; isolation: isolate;
   -webkit-backdrop-filter: blur(32px) saturate(1.8); backdrop-filter: blur(32px) saturate(1.8); }
 @supports (grid-template-rows: subgrid) { .prova-card { display: grid; grid-row: span 5; grid-template-rows: subgrid; grid-template-columns: minmax(0, 1fr); row-gap: 20px; } }
@@ -245,7 +247,7 @@ a.linha-painel:hover { background: var(--raised-hover); }
 :root[data-theme="light"] .sim-n { background: #fff; }
 :root[data-theme="light"] .sim-n.feito { background: var(--accent-wash); }
 @media (max-width: 1040px) { .provas { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 680px) { .provas { grid-template-columns: minmax(0, 1fr); } .prova-card { padding: 22px; } .sim-grade { grid-template-columns: repeat(4, minmax(0, 1fr)); } .breve { grid-template-columns: 1fr; } .abas { display: flex; max-width: 100%; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; } .abas.rola-mais { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent); } .abas::-webkit-scrollbar { display: none; } .abas button { flex: none; } }
+@media (max-width: 680px) { .provas, .provas[data-n="4"] { grid-template-columns: minmax(0, 1fr); } .prova-card { padding: 22px; } .sim-grade { grid-template-columns: repeat(4, minmax(0, 1fr)); } .breve { grid-template-columns: 1fr; } .abas { display: flex; max-width: 100%; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; } .abas.rola-mais { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent); } .abas::-webkit-scrollbar { display: none; } .abas button { flex: none; } }
 @media (prefers-reduced-motion: reduce) { .sim-n:hover { translate: none; } }
 
 

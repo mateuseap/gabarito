@@ -2,6 +2,7 @@
 // plus its question files. Nothing in the interface is specific to one exam.
 import { ARQUITETURA, CONCEITOS as AZ_CONCEITOS, GOVERNANCA } from './azure-az900.js';
 import { COBRANCA, CONCEITOS, SEGURANCA, TECNOLOGIA } from './aws-clf.js';
+import { CUSTO, DESEMPENHO, RESILIENTES, SEGURAS } from './aws-saa.js';
 import { MATEMATICA } from './matematica.js';
 import { PORTUGUES } from './portugues.js';
 
@@ -82,6 +83,42 @@ export const PROVAS = [
     dicaResultado: 'Na prova real não há penalidade por erro: nunca deixe questão em branco.',
   },
   {
+    id: 'aws-saa-c03',
+    pagina: { endereco: 'aws-solutions-architect', h1: 'Simulado AWS Solutions Architect (SAA-C03)', titulo: 'Simulado AWS Solutions Architect SAA-C03 | Gabarito', descricao: 'Simulado AWS Solutions Architect Associate (SAA-C03) grátis: questões de cenário em inglês, cronômetro, correção na hora e explicação de cada uma.' },
+    nome: 'AWS Solutions Architect',
+    curto: 'SAA-C03',
+    categoria: 'cert',
+    idioma: 'en',
+    cor: '#ff8a70',
+    sigla: 'SAA',
+    resumo: 'Certificação Associate da AWS: escolher a arquitetura certa para cada cenário, com segurança, resiliência, desempenho e custo.',
+    descricao: 'AWS Certified Solutions Architect - Associate (SAA-C03), a certificação de arquitetura de nível Associate da AWS. Questões de cenário, em inglês, como na prova, com os pesos oficiais dos quatro domínios.',
+    formato: { questoes: 20, alternativas: 4, minutos: 40 },
+    simuladoIgualReal: false,
+    regras: [
+      'Prova real: 65 questões (50 valem nota, 15 não), 130 minutos, múltipla escolha e múltipla resposta.',
+      'Nota de 100 a 1000. Para passar, 720.',
+      'Pesos dos domínios: Design Secure Architectures 30%, Design Resilient Architectures 26%, Design High-Performing Architectures 24%, Design Cost-Optimized Architectures 20%.',
+      'Cada simulado aqui tem 20 questões, 6, 5, 5 e 4 por domínio, com 40 minutos (o ritmo da prova real).',
+      'A nota do simulado é uma estimativa na escala de 100 a 1000. A AWS usa um modelo de pontuação próprio.',
+    ],
+    fonte: { nome: 'AWS Certified Solutions Architect - Associate (SAA-C03) Exam Guide', url: 'https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-associate-03/solutions-architect-associate-03.html' },
+    disciplinas: [
+      { id: 'd1', nome: 'Design Secure Architectures', curto: 'Secure', blocos: SEGURAS },
+      { id: 'd2', nome: 'Design Resilient Architectures', curto: 'Resilient', blocos: RESILIENTES },
+      { id: 'd3', nome: 'Design High-Performing Architectures', curto: 'High-Performing', blocos: DESEMPENHO },
+      { id: 'd4', nome: 'Design Cost-Optimized Architectures', curto: 'Cost-Optimized', blocos: CUSTO },
+    ],
+    // ponytail: linear 100-1000 estimate; AWS scaling is unpublished, so this is a practice signal only
+    escala: (r) => Math.round(100 + (900 * r.acertos) / r.total),
+    avaliar(r) {
+      const s = this.escala(r);
+      return s >= 720 ? { status: s >= 850 ? 'otimo' : 'ok', texto: `Estimativa ${s}: acima dos 720 para passar` } : { status: 'eliminado', texto: `Estimativa ${s}: abaixo dos 720 para passar` };
+    },
+    nota(r) { return { valor: String(this.escala(r)), max: '/1000' }; },
+    dicaResultado: 'Na prova real não há penalidade por erro: nunca deixe questão em branco.',
+  },
+  {
     id: 'azure-az900',
     pagina: { endereco: 'azure-az-900', h1: 'Simulado AZ-900: Microsoft Azure Fundamentals', titulo: 'Simulado AZ-900 (Azure Fundamentals) grátis | Gabarito', descricao: 'Simulado AZ-900 grátis, com questões em inglês como na prova, cronômetro, correção na hora e explicação de cada questão. Sem cadastro.' },
     nome: 'Microsoft Azure Fundamentals',
@@ -120,7 +157,6 @@ export const PROVAS = [
 
 export const EM_BREVE = [
   { sigla: 'IFPE', nome: 'IFPE Integrado', categoria: 'selecao', cor: '#56b6c2' },
-  { sigla: 'SAA', nome: 'AWS Solutions Architect Associate', categoria: 'cert', cor: '#ff9900' },
   { sigla: 'ENEM', nome: 'ENEM', categoria: 'selecao', cor: '#c678dd' },
 ];
 

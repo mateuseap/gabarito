@@ -70,8 +70,21 @@ describe('AWS CLF-C02: pesos dos domínios', () => {
   });
 });
 
+describe('AWS SAA-C03: pesos dos domínios', () => {
+  const saa = buscarProva('aws-saa-c03');
+
+  it('cada simulado tem 6/5/5/4 em 20 questões, perto de 30/26/24/20%', () => {
+    for (const s of simulados(saa)) expect(['d1', 'd2', 'd3', 'd4'].map((d) => s.questoes.filter((q) => q.disciplina === d).length)).toEqual([6, 5, 5, 4]);
+  });
+
+  it('estimativa: a linha de aprovação é 720, então 13 de 20 não passa e 14 passa', () => {
+    const nota = (n) => { const t = montarTentativa(simulados(saa)[0], 5); t.questoes.forEach((q, i) => { t.respostas[i] = i < n ? q.certa : q.erradas[0]; }); return corrigir(saa, t).avaliacao.status; };
+    expect([nota(13), nota(14)]).toEqual(['eliminado', 'ok']);
+  });
+});
+
 describe('contagem de simulados', () => {
-  it.each([['ete-pe-2027', 8], ['aws-clf-c02', 5], ['azure-az900', 3]])('%s tem %i simulados', (id, n) => {
+  it.each([['ete-pe-2027', 12], ['aws-clf-c02', 10], ['aws-saa-c03', 5], ['azure-az900', 8]])('%s tem %i simulados', (id, n) => {
     expect(simulados(buscarProva(id))).toHaveLength(n);
   });
 
