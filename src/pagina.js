@@ -59,7 +59,6 @@ function notas(p) {
 function janela(p, ingles) {
   const qs = amostras(p), total = `${p.formato.minutos}:00`;
   return `<div class="aberta" id="aberta" role="group" aria-label="Experimente ${qs.length} questões">
-    ${MASCOTE}
     <div class="aberta-top"><span class="selo-prova mini" aria-hidden="true">${esc(p.sigla)}</span><p class="tit">${esc(p.curto)} · Simulado 1<span id="passo">Questão 1 de ${qs.length}</span></p>
       <span class="timer" id="relogio" data-min="${p.formato.minutos}" aria-hidden="true">${I.relogio}<span>${total}</span></span></div>
     <div class="progresso" aria-hidden="true"><i style="width:${100 / qs.length}%"></i></div>
@@ -69,7 +68,7 @@ function janela(p, ingles) {
         <ul class="alts"${ingles}>${q.alternativas.map((a, i) => `<li><button type="button" class="alt"><span class="l">${LETRAS[i]}</span><span>${esc(a)}</span></button></li>`).join('')}</ul>
         <div class="porque"><p class="antes">Escolha uma alternativa. A explicação aparece aqui.</p><div class="explica"${ingles}>${I.luz}<p><b>${LETRAS[q.alternativas.indexOf(q.certa)]}.</b> ${esc(q.explicacao)}</p></div></div>
       </article>`).join('')}</div>
-    <div class="aberta-pe"><p id="placar" role="status"></p><button type="button" class="ha-button ha-button--secondary ha-button--sm" id="proxima" disabled>Próxima questão${I.seta}</button>
+    <div class="aberta-pe">${MASCOTE}<p id="placar" role="status"></p><button type="button" class="ha-button ha-button--secondary ha-button--sm" id="proxima" disabled>Próxima questão${I.seta}</button>
       <a class="ha-button ha-button--primary ha-button--sm" id="inteira" href="/#/simulado/${qs[0].sim.id}" hidden>Fazer as ${p.formato.questoes}${I.seta}</a></div>
   </div>`;
 }

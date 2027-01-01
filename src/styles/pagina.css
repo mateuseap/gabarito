@@ -24,8 +24,8 @@
 
 .aberta { position: relative; display: grid; gap: 18px; padding: 20px; border-radius: 28px; background: var(--surface); box-shadow: var(--shadow-glass), var(--shadow-window); -webkit-backdrop-filter: blur(32px) saturate(1.8); backdrop-filter: blur(32px) saturate(1.8); scroll-margin-top: 88px; }
 :root[data-theme="light"] .aberta { background: rgba(255, 255, 255, .86); }
-.aberta .mascote { position: absolute; right: 34px; top: -62px; width: 76px; height: 76px; margin: 0; }
-.aberta .sombra { display: none; }
+/* the mascot stands by the verdict, with room around it, and reacts to the answer */
+.aberta .mascote { flex: none; width: 56px; height: 56px; margin: 0; }
 .aberta[data-humor="mal"] .boca { display: none; } .aberta[data-humor="mal"] .boca-oh { display: inline; }
 .aberta[data-humor="bem"] .corpo { animation: pulo .6s var(--ease); }
 @keyframes pulo { 0%, 100% { transform: none; } 20% { transform: scale(1.06, .92); } 50% { transform: translateY(-13px) scale(.97, 1.05); } 80% { transform: scale(1.03, .97); } }
@@ -109,7 +109,7 @@
 .outras a > svg { width: 18px; height: 18px; flex: none; color: var(--muted); }
 
 @media (max-width: 1000px) {
-  .abre { grid-template-columns: minmax(0, 1fr); gap: 92px; min-height: 0; padding-top: 108px; }
+  .abre { grid-template-columns: minmax(0, 1fr); gap: 56px; min-height: 0; padding-top: 108px; }
   .aberta { max-width: 680px; }
   .cai { grid-template-columns: minmax(0, 1fr); }
   .regua-grade { grid-template: 'cabeca' 'regua' 'regras' / minmax(0, 1fr); }
