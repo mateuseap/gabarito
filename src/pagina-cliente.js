@@ -11,7 +11,7 @@ import './styles/pagina.css';
 import { initTheme } from '@originlabsbr/halora/theme';
 import { initHeader } from '@originlabsbr/halora/header';
 import { startReveal } from '@originlabsbr/halora/reveal';
-import { acaoPrincipal, melhorTentativa, resumoSimulados } from './progresso.js';
+import { acaoPrincipal, marca, melhorTentativa, resumoSimulados } from './progresso.js';
 import { TEMA } from './tema.js';
 
 const $ = (s) => document.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)];
@@ -53,7 +53,8 @@ resumo.itens.forEach((x, i) => {
   a.classList.add(x.emAndamento ? 'andamento' : 'feito');
   est.textContent = x.emAndamento ? 'em andamento' : `${x.nota.valor}${x.nota.max.length < 4 ? x.nota.max : ''}`;
   a.setAttribute('aria-label', `Simulado ${x.numero}, ${x.emAndamento ? est.textContent : `melhor nota ${x.nota.valor} de ${x.nota.max.slice(1)}`}`);
-  $$('.bolinhas i', a).forEach((b, k) => { const r = t.respostas?.[k]; if (r !== undefined) b.className = x.emAndamento ? 'r' : r === t.questoes?.[k]?.certa ? 'c' : 'e'; });
+  const certas = a.dataset.certas.split(' ');
+  $$('.bolinhas i', a).forEach((b, k) => { const r = t.respostas?.[k]; if (r !== undefined) b.className = x.emAndamento ? 'r' : marca(r) === certas[k] ? 'c' : 'e'; });
 });
 const acao = acaoPrincipal(resumo);
 folhas.forEach((a) => a.classList.toggle('proximo', a.dataset.id === acao.alvo.id));

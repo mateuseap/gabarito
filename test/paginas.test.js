@@ -3,6 +3,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { escrever } from '../prerender.js';
 import { PROVAS, simulados } from '../src/data/catalogo.js';
 import { esc } from '../src/moldura.js';
+import { marca } from '../src/progresso.js';
 import { topicos } from '../src/pagina.js';
 
 describe('exam pages', () => {
@@ -36,7 +37,12 @@ describe('exam pages', () => {
       expect(p.pagina.descricao.length).toBeLessThan(155);
       expect(cabeca).toContain(`<title>${esc(p.pagina.titulo)}</title>`);
       expect(cabeca).toContain(`<link rel="canonical" href="${url}">`);
-      for (const s of simulados(p)) expect(corpo).toContain(`href="/#/simulado/${s.id}"`);
+      for (const s of simulados(p)) {
+        expect(corpo).toContain(`href="/#/simulado/${s.id}"`);
+        // the answer sheet tells right from wrong by these marks: no wrong option may share the mark of the right one
+        expect(corpo).toContain(`data-id="${s.id}" data-certas="${s.questoes.map((q) => marca(q.certa)).join(' ')}"`);
+        for (const q of s.questoes) expect(q.erradas.map(marca), q.enunciado).not.toContain(marca(q.certa));
+      }
       for (const d of p.disciplinas) for (const [t] of topicos(d)) expect(corpo).toContain(esc(t));
       // the questions open on the page carry the position of the right answer, and every option is on the page
       const abertas = [...corpo.matchAll(/data-certa="(\d)"[\s\S]*?<\/article>/g)];

@@ -3,6 +3,7 @@
 import { PROVAS, simulados } from './data/catalogo.js';
 import { CONTORNO, I, MASCOTE, cabecalho, esc, rodape } from './moldura.js';
 import { montarTentativa } from './motor.js';
+import { marca } from './progresso.js';
 
 const SITE = 'https://gabarito.lab.mateuseap.com';
 const LETRAS = 'ABCDE';
@@ -112,7 +113,7 @@ ${cabecalho({ base: '/', rotulo: 'Alternar tema claro e escuro' })}
 
   <section class="sec" id="simulados" aria-labelledby="t-sim"><div class="page">
     ${cabeca('t-sim', 'Simulados', `${EXTENSO[n] || n} provas completas.`, 'Nenhuma questão repetida.', 'O quadro de cada uma é a sua folha de respostas: verde onde você acertou, vermelho onde errou. Fica salvo só neste aparelho.')}
-    <ol class="folhas ha-reveal" data-d="1" style="--col:${n % 5 ? (n % 6 ? 4 : 6) : 5}">${sims.map((s, i) => `<li><a class="folha${i ? '' : ' proximo'}" data-id="${s.id}" href="/#/simulado/${s.id}" aria-label="${esc(s.titulo)}"><span class="num" aria-hidden="true">${s.numero}</span><span class="est">${f.minutos} min</span><span class="bolinhas" aria-hidden="true">${'<i></i>'.repeat(f.questoes)}</span></a></li>`).join('')}</ol>
+    <ol class="folhas ha-reveal" data-d="1" style="--col:${n % 5 ? (n % 6 ? 4 : 6) : 5}">${sims.map((s, i) => `<li><a class="folha${i ? '' : ' proximo'}" data-id="${s.id}" data-certas="${s.questoes.map((q) => marca(q.certa)).join(' ')}" href="/#/simulado/${s.id}" aria-label="${esc(s.titulo)}"><span class="num" aria-hidden="true">${s.numero}</span><span class="est">${f.minutos} min</span><span class="bolinhas" aria-hidden="true">${'<i></i>'.repeat(f.questoes)}</span></a></li>`).join('')}</ol>
   </div></section>
 
   <section class="sec" id="conteudo-da-prova" aria-labelledby="t-cai"><div class="page cai"><div class="cai-lado">
