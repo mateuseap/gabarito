@@ -14,7 +14,7 @@ import { corrigir, formatarTempo, montarTentativa } from './motor.js';
 import { acaoPrincipal, resumoSimulados } from './progresso.js';
 import { parseRota, precisaRedesenhar } from './rota.js';
 import { TEMA } from './tema.js';
-import { I, botaoTema as botao, cabecalho as moldura, esc, rodape } from './moldura.js';
+import { CONTORNO, I, MASCOTE, botaoTema as botao, cabecalho as moldura, esc, rodape } from './moldura.js';
 
 // Progress lives in the student's browser only: no account, no server.
 const CHAVE = 'gabarito:v1';
@@ -55,16 +55,6 @@ const LETRAS = 'ABCDE';
 const botaoPausar = () => `<button type="button" class="ha-button ha-button--secondary ha-button--sm pausar" data-ha-motion-toggle aria-pressed="${document.documentElement.dataset.motion === 'off'}">${I.pausa}<span class="txt-p">Pausar animações</span><span class="txt-r">Retomar animações</span></button>`;
 let limpar = [];
 const aoSair = (fn) => limpar.push(fn);
-
-// mascot: the brand check-mark as a living blob (float, blink, shine), timings from the reference
-const MASCOTE = `<svg class="mascote" viewBox="0 0 120 120" aria-hidden="true">
-  <defs><radialGradient id="mg" cx="40%" cy="30%" r="80%"><stop offset="0" stop-color="#d6f5a8"/><stop offset=".55" stop-color="#a8e05f"/><stop offset="1" stop-color="#5fa22a"/></radialGradient>
-  <clipPath id="mc"><rect x="18" y="14" width="84" height="84" rx="26"/></clipPath></defs>
-  <ellipse class="sombra" cx="60" cy="110" rx="30" ry="5" fill="#a8e05f" opacity=".25"/>
-  <g class="corpo"><rect x="18" y="14" width="84" height="84" rx="26" fill="url(#mg)"/>
-    <g clip-path="url(#mc)"><rect class="brilho" x="10" y="0" width="22" height="120" fill="#fff" opacity=".35"/></g>
-    <ellipse class="olho" cx="47" cy="50" rx="6" ry="8" fill="#101508"/><ellipse class="olho" cx="73" cy="50" rx="6" ry="8" fill="#101508"/>
-    <path d="M44 70c5 6 27 6 32 0" fill="none" stroke="#101508" stroke-width="5" stroke-linecap="round"/></g></svg>`;
 
 // ---------------- shared bits ----------------
 const botaoTema = () => botao(rotuloTema());
@@ -312,7 +302,7 @@ function landing() {
   <section class="fim-cta" aria-labelledby="t-fim">
     <div class="page ha-reveal"><h2 class="h2" id="t-fim">Pare de ler.<br><span class="dim">Comece a treinar.</span></h2>
       <a class="ha-button ha-button--primary" href="#catalogo">Escolher uma prova</a><p class="small">Grátis, sem cadastro.</p></div>
-    <svg class="contorno" viewBox="0 0 1000 560" aria-hidden="true"><rect x="250" y="40" width="500" height="560" rx="150"/><ellipse cx="400" cy="300" rx="62" ry="84"/><ellipse cx="600" cy="300" rx="62" ry="84"/><path d="M380 470c60 60 180 60 240 0"/></svg>
+    ${CONTORNO}
   </section>
   </main>
 

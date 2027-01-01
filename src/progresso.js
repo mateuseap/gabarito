@@ -1,6 +1,13 @@
 // Pure helpers that turn the local history into what the exam catalog shows.
 // No DOM and no storage here, so the rules are easy to test.
 
+/** A short mark of an answer: lets the exam pages tell right from wrong without carrying the questions or showing the key. */
+export function marca(texto) {
+  let h = 5381;
+  for (const c of texto) h = (h * 33 + c.codePointAt(0)) % 36 ** 5;
+  return h.toString(36);
+}
+
 /** The best attempt of a simulado: the one with the most correct answers (the latest wins a tie). */
 export function melhorTentativa(tentativas, simuladoId) {
   let melhor = null;
