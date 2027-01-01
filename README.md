@@ -70,10 +70,10 @@ O visual segue a referência de [heysusi.app](https://heysusi.app): fundo quase 
 
 ## Adicionar provas e simulados
 
-O catálogo é o ponto de extensão. Nada na interface é específico de uma prova.
+O catálogo é o ponto de extensão. Nada na interface é específico de uma prova. Cada prova também tem uma página pública própria, para buscadores e para quem chega por eles: [ETE Pernambuco](https://gabarito.lab.mateuseap.com/ete-pernambuco/), [AWS Cloud Practitioner](https://gabarito.lab.mateuseap.com/aws-cloud-practitioner/) e [AZ-900](https://gabarito.lab.mateuseap.com/azure-az-900/).
 
 - **Mais um simulado de uma prova existente:** acrescente um bloco de questões em cada arquivo de disciplina (por exemplo `src/data/portugues.js` e `src/data/matematica.js`). O simulado aparece sozinho.
-- **Outra prova:** crie o arquivo de questões e acrescente uma entrada em `PROVAS`, em `src/data/catalogo.js`, com formato, regras, fonte, disciplinas e as funções `avaliar` e `nota`.
+- **Outra prova:** crie o arquivo de questões e acrescente uma entrada em `PROVAS`, em `src/data/catalogo.js`, com formato, regras, fonte, disciplinas e as funções `avaliar` e `nota`. O campo `pagina` (`endereco`, `h1`, `titulo` com menos de 60 caracteres, `descricao` com menos de 155) cria a página da prova: o endereço não leva ano, e nada precisa mudar no nginx. Provas em `EM_BREVE` não têm página.
 
 Cada questão tem `topico`, `enunciado`, `certa`, `erradas`, `explicacao` e, opcionalmente, `texto` (o texto-base). Os testes em `test/conteudo.test.js` garantem, para todas as provas, que cada simulado tem o tamanho do formato, que nenhuma questão tem alternativa repetida e que nenhum enunciado se repete. Também conferem as regras do edital da ETE e os pesos de domínio da AWS e do Azure.
 
@@ -86,7 +86,7 @@ pnpm test
 pnpm build
 ```
 
-Site estático feito com Vite, sem framework. O `pnpm build` também escreve a página inicial (como numa primeira visita) dentro do `dist/index.html` e gera o `llms.txt` a partir do catálogo (`prerender.js`), para quem não roda JavaScript, como buscadores. Endereços desconhecidos respondem 404. A imagem Docker roda os testes, compila e serve com nginx. Cada push na `main` publica `ghcr.io/mateuseap/gabarito`, e o [homelab](https://github.com/mateuseap/homelab) roda o site em [gabarito.lab.mateuseap.com](https://gabarito.lab.mateuseap.com).
+Site estático feito com Vite, sem framework. O `pnpm build` também escreve a página inicial (como numa primeira visita) dentro do `dist/index.html` escreve a página de cada prova em `dist/<endereco>/index.html` (molde em `pagina.html`, conteúdo em `src/pagina.js`) e gera o `llms.txt` e o `sitemap.xml` a partir do catálogo (`prerender.js`), para quem não roda JavaScript, como buscadores. As páginas das provas só existem depois do build: para vê-las, use `pnpm build && pnpm preview`. Endereços desconhecidos respondem 404. A imagem Docker roda os testes, compila e serve com nginx. Cada push na `main` publica `ghcr.io/mateuseap/gabarito`, e o [homelab](https://github.com/mateuseap/homelab) roda o site em [gabarito.lab.mateuseap.com](https://gabarito.lab.mateuseap.com).
 
 ## Licença
 

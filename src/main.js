@@ -13,25 +13,17 @@ import { CATEGORIAS, EM_BREVE, PROVAS, provaDoSimulado, simulados, totalQuestoes
 import { corrigir, formatarTempo, montarTentativa } from './motor.js';
 import { acaoPrincipal, resumoSimulados } from './progresso.js';
 import { parseRota, precisaRedesenhar } from './rota.js';
+import { TEMA } from './tema.js';
+import { I, botaoTema as botao, cabecalho as moldura, esc, rodape } from './moldura.js';
 
 // Progress lives in the student's browser only: no account, no server.
 const CHAVE = 'gabarito:v1';
 const ler = () => { try { return JSON.parse(localStorage.getItem(CHAVE)) || { tentativas: [], emAndamento: null }; } catch { return { tentativas: [], emAndamento: null }; } };
 const gravar = (d) => { try { localStorage.setItem(CHAVE, JSON.stringify(d)); } catch { /* private mode: the attempt still works, it just is not saved */ } };
 
-// Theme: Halora's initTheme owns data-theme, the stored choice (key gabarito-theme), the OS fallback and the toggles.
-// The inline script in index.html sets data-theme before first paint.
-const TEMA_CHAVE = 'gabarito-theme';
-const COR_TEMA = { dark: '#060608', light: '#f4f6f1' };
 const temaAtual = () => (document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
 const rotuloTema = () => (temaAtual() === 'dark' ? 'Mudar para o tema claro' : 'Mudar para o tema escuro');
-const guardado = () => { try { return localStorage.getItem(TEMA_CHAVE); } catch { return null; } };
-initTheme({
-  storageKey: TEMA_CHAVE,
-  labels: { toLight: 'Mudar para o tema claro', toDark: 'Mudar para o tema escuro' },
-  // an explicit choice can differ from the OS, so both theme-color tags follow it
-  onChange: (t) => { if (guardado()) document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', COR_TEMA[t])); },
-});
+initTheme(TEMA);
 // Halora's pause switch toggles data-motion and aria-pressed; the Portuguese label swaps in CSS
 initMotionSwitch();
 // one delegated listener serves every screen's skip link and hash links
@@ -59,36 +51,10 @@ addEventListener('keydown', (e) => {
     if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && (i === f.length - 1 || i < 0)) { e.preventDefault(); f[0].focus(); }
   }
 });
-const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const LETRAS = 'ABCDE';
-const botaoTema = () => `<button type="button" class="icone-btn tema-toggle" data-ha-theme-toggle aria-label="${rotuloTema()}">${I.lua}${I.sol}</button>`;
 const botaoPausar = () => `<button type="button" class="ha-button ha-button--secondary ha-button--sm pausar" data-ha-motion-toggle aria-pressed="${document.documentElement.dataset.motion === 'off'}">${I.pausa}<span class="txt-p">Pausar animações</span><span class="txt-r">Retomar animações</span></button>`;
 let limpar = [];
 const aoSair = (fn) => limpar.push(fn);
-
-const I = {
-  marca: '<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="18" fill="#a8e05f"/><path d="M19 33.5l8.5 8.5L45 23.5" fill="none" stroke="#101508" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-  esq: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>',
-  seta: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
-  baixo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg>',
-  mais: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
-  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>',
-  relogio: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>',
-  alvo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/></svg>',
-  raio: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>',
-  luz: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>',
-  grade: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg>',
-  cadeado: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
-  stats: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>',
-  hist: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2"/></svg>',
-  livro: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19V5"/></svg>',
-  lua: '<svg class="lua" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>',
-  sol: '<svg class="sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
-  pausa: '<svg class="ico-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg><svg class="ico-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>',
-  menu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
-  fechar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
-  pessoa: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',
-};
 
 // mascot: the brand check-mark as a living blob (float, blink, shine), timings from the reference
 const MASCOTE = `<svg class="mascote" viewBox="0 0 120 120" aria-hidden="true">
@@ -101,22 +67,8 @@ const MASCOTE = `<svg class="mascote" viewBox="0 0 120 120" aria-hidden="true">
     <path d="M44 70c5 6 27 6 32 0" fill="none" stroke="#101508" stroke-width="5" stroke-linecap="round"/></g></svg>`;
 
 // ---------------- shared bits ----------------
-const MENU_LANDING = {
-  links: [['#/painel', 'Meu painel'], ['#catalogo', 'Simulados'], ['#recursos', 'Recursos'], ['#perguntas', 'Perguntas']],
-  acoes: '<a class="ha-button ha-button--primary" href="#catalogo">Ver simulados</a>',
-};
-// phone menu: what the bar hides under 760px (links and secondary buttons) moves into Halora's header panel
-function menuCelular({ links, acoes = '' }) {
-  return `<nav class="ha-header__panel" id="menu-site" aria-label="Menu" hidden><ul class="ha-header__panel-links" role="list">${links.map(([h, t]) => `<li><a href="${h}">${t}</a></li>`).join('')}</ul>${acoes ? `<div class="ha-header__panel-actions">${acoes}</div>` : ''}</nav>`;
-}
-const botaoMenu = () => `<button class="icone-btn ha-header__menu-button" type="button" data-ha-header-menu aria-controls="menu-site" aria-expanded="false" aria-label="Abrir menu" data-label-open="Abrir menu" data-label-close="Fechar menu"><span class="ha-header__menu-open">${I.menu}</span><span class="ha-header__menu-close">${I.fechar}</span></button>`;
-function cabecalho(acao = `<a class="ha-button ha-button--primary ha-button--sm" href="#catalogo">Ver simulados</a>`, links = true, menu = links ? MENU_LANDING : null) {
-  const feitos = ler().tentativas.length;
-  return `<a class="pular" href="#conteudo" data-pular>Pular para o conteúdo</a><header class="topo" id="topo"><div class="barra">
-    <a class="marca" href="#/">${I.marca}Gabarito</a>
-    ${links ? `<nav aria-label="Principal"><a href="#/painel">Meu painel${feitos ? ` <span class="contador" aria-label="${feitos} ${feitos === 1 ? 'simulado feito' : 'simulados feitos'}">${feitos}</span>` : ''}</a><a href="#catalogo">Simulados</a><a href="#recursos">Recursos</a><a href="#perguntas">Perguntas</a></nav>` : ''}
-    <div class="acoes-cab">${links ? `<a class="icone-btn painel-ico" href="#/painel" aria-label="Meu painel">${I.stats}</a>` : ''}${botaoTema()}${acao}${menu ? botaoMenu() : ''}</div></div>${menu ? menuCelular(menu) : ''}</header>`;
-}
+const botaoTema = () => botao(rotuloTema());
+const cabecalho = (acao, links) => moldura({ rotulo: rotuloTema(), feitos: ler().tentativas.length, acao, links });
 // header pill and reveal: Halora behaviors, torn down with the view (the class names stay local)
 function ligarTopo() { aoSair(initHeader({ selector: '.topo', className: 'rolou' })); }
 function ligarReveal() { aoSair(startReveal({ selector: '.ha-reveal', observeMutations: false })); }
@@ -364,12 +316,7 @@ function landing() {
   </section>
   </main>
 
-  <footer><div class="page cols">
-    <div><a class="marca" href="#/">${I.marca}Gabarito</a><p style="margin-top:12px">Simulados inéditos. Sem vínculo com a SEE-PE, a AWS, a Microsoft ou outras bancas.</p><a href="https://designsystem.lab.mateuseap.com" target="_blank" rel="noopener">Feito com Halora</a></div>
-    <div><h2 class="rodape-t">Provas</h2>${PROVAS.map((p) => `<a href="#catalogo">${esc(p.nome)}</a>`).join('')}</div>
-    <div><h2 class="rodape-t">Produto</h2><a href="#recursos">Recursos</a><a href="#como">Como funciona</a><a href="#perguntas">Perguntas</a></div>
-    <div><h2 class="rodape-t">Projeto</h2><a href="https://github.com/mateuseap/gabarito" target="_blank" rel="noopener">GitHub</a><a href="https://github.com/mateuseap/gabarito/issues" target="_blank" rel="noopener">Sugerir uma prova</a><a href="https://github.com/mateuseap/gabarito/blob/main/LICENSE" target="_blank" rel="noopener">Licença MIT</a></div>
-  </div></footer>`;
+  ${rodape()}`;
 
   if (escrito) assumir();
   ligarTopo(); ligarReveal(); ligarPainel(); ligarFeats(); ligarAbas();
@@ -398,7 +345,7 @@ function cartaoProva(p, { tentativas, emAndamento }, i) {
       <span class="num" aria-hidden="true">${x.numero}</span><span class="nt" aria-hidden="true">${x.feito ? esc(x.nota.valor + (x.nota.max.length <= 3 ? x.nota.max : '')) : x.emAndamento ? '···' : ''}</span>${x.feito ? `<span class="ok" aria-hidden="true">${I.check}</span>` : ''}</a></li>`;
   };
   return `<article class="prova-card ha-reveal" data-d="${i % 3}" data-cat="${p.categoria}" style="--cor:${p.cor}" aria-labelledby="pc-${p.id}">
-    <div class="pc-cab"><span class="selo-prova" aria-hidden="true">${esc(p.sigla)}</span><div class="pc-nome"><span class="pc-cat">${esc(cat?.nome || '')}</span><h3 id="pc-${p.id}">${esc(p.nome)}</h3><span class="sub">${esc(p.curto)} · ${p.idioma === 'en' ? 'questões em inglês' : 'em português'}</span></div></div>
+    <div class="pc-cab"><span class="selo-prova" aria-hidden="true">${esc(p.sigla)}</span><div class="pc-nome"><span class="pc-cat">${esc(cat?.nome || '')}</span><h3 id="pc-${p.id}"><a href="/${p.pagina.endereco}/">${esc(p.nome)}</a></h3><span class="sub">${esc(p.curto)} · ${p.idioma === 'en' ? 'questões em inglês' : 'em português'}</span></div></div>
     <p class="pc-resumo">${esc(p.resumo)}</p>
     <dl class="fatos">${fato(f.questoes, 'questões')}${fato(f.minutos, 'minutos')}${fato(f.alternativas, 'alternativas')}${fato(r.total, 'simulados')}</dl>
     <div class="sim-bloco"><div class="sim-cab"><h4 id="sims-${p.id}">Simulados</h4><span class="sim-prog">${r.feitos} de ${r.total} feitos</span></div>

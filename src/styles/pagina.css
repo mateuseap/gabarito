@@ -1,0 +1,31 @@
+/* The exam pages: one reading column over the app's own tokens and pieces. */
+.pagina { max-width: 808px; padding-top: 104px; padding-bottom: 96px; overflow-wrap: break-word; }
+.pagina > section, .pagina > nav:not(.trilha) { margin-top: 64px; }
+.pagina .sigla { white-space: nowrap; }
+.pagina h2 { margin-bottom: 16px; }
+.pagina h3 { margin: 24px 0 10px; font-size: 15px; font-weight: 600; color: var(--text); }
+.trilha ol { display: flex; flex-wrap: wrap; align-items: center; column-gap: 8px; padding: 0; list-style: none; font-size: 13px; color: var(--faint); }
+.trilha li + li::before { content: "/"; margin-right: 8px; }
+.trilha a { display: inline-flex; align-items: center; min-height: 40px; text-decoration: none; }
+.trilha a:hover { color: var(--text); }
+.pg-abre { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; margin-top: 24px; }
+.pg-abre .fatos { align-self: stretch; max-width: 420px; justify-content: space-around; border-top: 2px solid var(--cor); border-radius: 4px 4px 18px 18px; }
+.pagina .sim-grade { grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); }
+.pagina .chips { padding: 0; margin: 0; list-style: none; }
+.pagina .chips li { max-width: 100%; }
+.pagina .chips span { display: inline-block; border-radius: 16px; }
+.pagina .chips b { color: var(--accent-text); font-weight: 600; margin-left: 4px; }
+.amostra { padding: 22px; display: grid; gap: 14px; }
+.amostra + .amostra { margin-top: 14px; }
+.amostra ol { display: grid; padding: 0; list-style: none; }
+.amostra li { display: grid; grid-template-columns: 24px 1fr; gap: 8px; padding: 10px 0; border-top: 1px solid var(--border); color: var(--text); }
+.amostra li b { font-weight: 600; font-size: 13px; color: var(--muted); }
+.amostra summary { display: flex; align-items: center; min-height: 40px; cursor: pointer; font-size: 14px; font-weight: 500; color: var(--accent-text); }
+.amostra details p { margin-top: 8px; color: var(--text); }
+.pg-link { color: var(--accent-text); }
+.outras { display: grid; padding: 0; list-style: none; }
+.outras li { border-top: 1px solid var(--border); }
+.outras li:last-child { border-bottom: 1px solid var(--border); }
+.outras a { display: flex; align-items: center; gap: 12px; padding: 14px 0; text-decoration: none; color: var(--text); }
+.outras a:hover { text-decoration: underline; text-underline-offset: 4px; }
+@media (max-width: 760px) { .pagina { padding-top: 96px; } .pagina > section, .pagina > nav:not(.trilha) { margin-top: 48px; } .amostra { padding: 18px 16px; } }
